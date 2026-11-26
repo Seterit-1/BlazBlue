@@ -1,1 +1,506 @@
-s
+import random
+from flask import Flask, jsonify, render_template_string, request
+
+app = Flask(__name__)
+
+WIDTH = 38
+HEIGHT = 18
+FOV_RADIUS = 5
+
+
+class RoguelikeGame:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.floor = 1
+        self.game_over = False
+        self.logs = ["Добро пожаловать в подземелье! Найдите спуск (>)."]
+        self.player = {
+            "x": 0,
+            "y": 0,
+            "hp": 30,
+            "max_hp": 30,
+            "atk": 5,
+            "lvl": 1,
+            "xp": 0,
+            "next_xp": 20,
+            "gold": 0,
+        }
+        self.generate_level()
+
+    def log(self, message):
+        self.logs.append(message)
+        if len(self.logs) > 6:
+            self.logs.pop(0)
+
+    def generate_level(self):
+        self.grid = [["#" for _ in range(WIDTH)] for _ in range(HEIGHT)]
+        self.explored = set()
+        self.enemies = []
+        self.items = {}
+        rooms = []
+
+        for _ in range(18):
+            w = random.randint(4, 8)
+            h = random.randint(4, 6)
+            x = random.randint(1, WIDTH - w - 1)
+            y = random.randint(1, HEIGHT - h - 1)
+
+            overlap = False
+            for rx1, ry1, rx2, ry2 in rooms:
+                if (
+                    x <= rx2 + 1
+                    and x + w >= rx1 - 1
+                    and y <= ry2 + 1
+                    and y + h >= ry1 - 1
+                ):
+                    overlap = True
+                    break
+            if overlap:
+                continue
+
+            for ry in range(y, y + h):
+                for rx in range(x, x + w):
+                    self.grid[ry][rx] = "."
+
+            if rooms:
+                prev_x = (rooms[-1][0] + rooms[-1][2]) // 2
+                prev_y = (rooms[-1][1] + rooms[-1][3]) // 2
+                curr_x = (x + x + w) // 2
+                curr_y = (y + y + h) // 2
+
+                if random.choice([True, False]):
+                    self._carve_h(prev_x, curr_x, prev_y)
+                    self._carve_v(prev_y, curr_y, curr_x)
+                else:
+                    self._carve_v(prev_y, curr_y, prev_x)
+                    self._carve_h(prev_x, curr_x, curr_y)
+
+            rooms.append((x, y, x + w, y + h))
+
+        self.player["x"] = (rooms[0][0] + rooms[0][2]) // 2
+        self.player["y"] = (rooms[0][1] + rooms[0][3]) // 2
+
+        end_x = (rooms[-1][0] + rooms[-1][2]) // 2
+        end_y = (rooms[-1][1] + rooms[-1][3]) // 2
+        self.grid[end_y][end_x] = ">"
+
+        scale = 1 + (self.floor - 1) * 0.25
+        pool = [
+            {"name": "Гоблин", "char": "g", "color": "#4ade80", "hp": 10, "atk": 3, "xp": 8},
+            {"name": "Скелет", "char": "S", "color": "#e2e8f0", "hp": 16, "atk": 5, "xp": 14},
+            {"name": "Орк", "char": "O", "color": "#f97316", "hp": 24, "atk": 7, "xp": 22},
+        ]
+        if self.floor >= 3:
+            pool.append(
+                {"name": "Дракон", "char": "D", "color": "#ef4444", "hp": 38, "atk": 10, "xp": 40}
+            )
+
+        for rx1, ry1, rx2, ry2 in rooms[1:]:
+            for _ in range(random.randint(1, 2)):
+                ex = random.randint(rx1, rx2 - 1)
+                ey = random.randint(ry1, ry2 - 1)
+                if (ex, ey) != (end_x, end_y) and not self.get_enemy_at(ex, ey):
+                    p = random.choice(pool)
+                    self.enemies.append({
+                        "x": ex,
+                        "y": ey,
+                        "name": p["name"],
+                        "char": p["char"],
+                        "color": p["color"],
+                        "hp": int(p["hp"] * scale),
+                        "max_hp": int(p["hp"] * scale),
+                        "atk": int(p["atk"] * scale),
+                        "xp": int(p["xp"] * scale),
+                    })
+
+            if random.random() < 0.7:
+                ix = random.randint(rx1, rx2 - 1)
+                iy = random.randint(ry1, ry2 - 1)
+                if (ix, iy) != (end_x, end_y) and not self.get_enemy_at(ix, iy):
+                    roll = random.random()
+                    if roll < 0.5:
+                        self.items[(ix, iy)] = {"type": "potion", "char": "!", "color": "#f43f5e"}
+                    elif roll < 0.8:
+                        self.items[(ix, iy)] = {"type": "gold", "char": "$", "color": "#facc15"}
+                    else:
+                        self.items[(ix, iy)] = {"type": "weapon", "char": "+", "color": "#38bdf8"}
+
+        self.update_fov()
+
+    def _carve_h(self, x1, x2, y):
+        for x in range(min(x1, x2), max(x1, x2) + 1):
+            self.grid[y][x] = "."
+
+    def _carve_v(self, y1, y2, x):
+        for y in range(min(y1, y2), max(y1, y2) + 1):
+            self.grid[y][x] = "."
+
+    def update_fov(self):
+        px, py = self.player["x"], self.player["y"]
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                if (x - px) ** 2 + (y - py) ** 2 <= FOV_RADIUS ** 2:
+                    self.explored.add((x, y))
+
+    def get_enemy_at(self, x, y):
+        for enemy in self.enemies:
+            if enemy["x"] == x and enemy["y"] == y:
+                return enemy
+        return None
+
+    def gain_xp(self, amount):
+        self.player["xp"] += amount
+        while self.player["xp"] >= self.player["next_xp"]:
+            self.player["xp"] -= self.player["next_xp"]
+            self.player["lvl"] += 1
+            self.player["next_xp"] = int(self.player["next_xp"] * 1.5)
+            self.player["max_hp"] += 8
+            self.player["hp"] = self.player["max_hp"]
+            self.player["atk"] += 2
+            lvl = self.player["lvl"]
+            self.log(f"УРОВЕНЬ ПОВЫШЕН! Теперь {lvl} ур. (+8 HP, +2 АТК)")
+
+    def step(self, dx, dy):
+        if self.game_over:
+            return
+
+        px, py = self.player["x"], self.player["y"]
+        nx, ny = px + dx, py + dy
+
+        if dx == 0 and dy == 0:
+            self.log("Вы выжидаете ход...")
+            self.enemy_turn()
+            return
+
+        if not (0 <= nx < WIDTH and 0 <= ny < HEIGHT):
+            return
+        if self.grid[ny][nx] == "#":
+            return
+
+        target = self.get_enemy_at(nx, ny)
+        if target:
+            dmg = max(1, self.player["atk"] + random.randint(-1, 2))
+            target["hp"] -= dmg
+            if target["hp"] <= 0:
+                self.log(f"Побеждён {target['name']} (+{target['xp']} XP)!")
+                self.enemies.remove(target)
+                self.gain_xp(target["xp"])
+            else:
+                self.log(f"Удар по {target['name']}: -{dmg} HP (осталось {target['hp']}).")
+        else:
+            self.player["x"], self.player["y"] = nx, ny
+
+            if (nx, ny) in self.items:
+                item = self.items.pop((nx, ny))
+                if item["type"] == "potion":
+                    self.player["hp"] = min(self.player["max_hp"], self.player["hp"] + 12)
+                    self.log("Вы выпили зелье лечения (+12 HP).")
+                elif item["type"] == "gold":
+                    coins = random.randint(10, 25) * self.floor
+                    self.player["gold"] += coins
+                    self.log(f"Найдено золото (+{coins}).")
+                elif item["type"] == "weapon":
+                    self.player["atk"] += 2
+                    self.log("Найден острый клинок (+2 к атаке)!")
+
+            if self.grid[ny][nx] == ">":
+                self.floor += 1
+                self.player["hp"] = min(self.player["max_hp"], self.player["hp"] + 5)
+                self.log(f"Вы спустились на {self.floor}-й этаж!")
+                self.generate_level()
+                return
+
+        self.enemy_turn()
+        self.update_fov()
+
+    def enemy_turn(self):
+        px, py = self.player["x"], self.player["y"]
+        for enemy in list(self.enemies):
+            dist = abs(enemy["x"] - px) + abs(enemy["y"] - py)
+            if dist == 1:
+                dmg = max(1, enemy["atk"] + random.randint(-1, 1))
+                self.player["hp"] -= dmg
+                self.log(f"{enemy['name']} атакует вас на {dmg} урона!")
+                if self.player["hp"] <= 0:
+                    self.player["hp"] = 0
+                    self.game_over = True
+                    self.log("ВЫ ПОГИБЛИ! Нажмите R или «Новая игра».")
+                    return
+            elif dist <= 6:
+                sx = 1 if px > enemy["x"] else (-1 if px < enemy["x"] else 0)
+                sy = 1 if py > enemy["y"] else (-1 if py < enemy["y"] else 0)
+                moves = [(enemy["x"] + sx, enemy["y"]), (enemy["x"], enemy["y"] + sy)]
+                random.shuffle(moves)
+                for cx, cy in moves:
+                    if (
+                        self.grid[cy][cx] != "#"
+                        and (cx, cy) != (px, py)
+                        and not self.get_enemy_at(cx, cy)
+                    ):
+                        enemy["x"], enemy["y"] = cx, cy
+                        break
+
+    def serialize(self):
+        px, py = self.player["x"], self.player["y"]
+        enemy_map = {(e["x"], e["y"]): e for e in self.enemies}
+        rows = []
+
+        for y in range(HEIGHT):
+            row = []
+            for x in range(WIDTH):
+                visible = (x - px) ** 2 + (y - py) ** 2 <= FOV_RADIUS ** 2
+                if (x, y) not in self.explored:
+                    row.append({"char": " ", "color": "#000000"})
+                    continue
+
+                if (x, y) == (px, py):
+                    char, color = "@", "#38bdf8"
+                elif visible and (x, y) in enemy_map:
+                    e = enemy_map[(x, y)]
+                    char, color = e["char"], e["color"]
+                elif visible and (x, y) in self.items:
+                    it = self.items[(x, y)]
+                    char, color = it["char"], it["color"]
+                else:
+                    tile = self.grid[y][x]
+                    if tile == "#":
+                        char, color = "#", "#64748b" if visible else "#334155"
+                    elif tile == ">":
+                        char, color = ">", "#c084fc" if visible else "#6b21a8"
+                    else:
+                        char, color = ".", "#475569" if visible else "#1e293b"
+
+                row.append({"char": char, "color": color})
+            rows.append(row)
+
+        return {
+            "grid": rows,
+            "player": self.player,
+            "floor": self.floor,
+            "logs": self.logs,
+            "game_over": self.game_over,
+        }
+
+
+game = RoguelikeGame()
+
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Roguelike — Python</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Consolas, 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+        }
+        h1 { margin: 0 0 10px 0; color: #38bdf8; font-size: 24px; }
+        .stats {
+            display: flex;
+            gap: 18px;
+            background: #1e293b;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        .stats span b { color: #f8fafc; }
+        #map-box {
+            background: #020617;
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 2px solid #334155;
+            font-size: 20px;
+            line-height: 1.15;
+            letter-spacing: 3px;
+        }
+        .bottom-panel {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            max-width: 780px;
+            margin-top: 12px;
+        }
+        #logs {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 14px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 46px);
+            grid-template-rows: repeat(3, 40px);
+            gap: 4px;
+        }
+        button {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            width: 100%;
+            height: 100%;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        button:hover { background: #475569; }
+        .legend {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .restart-btn {
+            margin-top: 10px;
+            width: auto;
+            padding: 8px 18px;
+            background: #0284c7;
+            border: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>PYTHON MINI-ROGUELIKE</h1>
+    <div class="stats" id="stats"></div>
+    <pre id="map-box"></pre>
+
+    <div class="bottom-panel">
+        <div id="logs"></div>
+        <div class="controls">
+            <div></div>
+            <button onclick="sendMove(0, -1)">▲</button>
+            <div></div>
+            <button onclick="sendMove(-1, 0)">◀</button>
+            <button onclick="sendMove(0, 0)" title="Ждать">•</button>
+            <button onclick="sendMove(1, 0)">▶</button>
+            <div></div>
+            <button onclick="sendMove(0, 1)">▼</button>
+            <div></div>
+        </div>
+    </div>
+
+    <button class="restart-btn" onclick="restartGame()">Новая игра (R)</button>
+
+    <div class="legend">
+        Управление: <b>WASD / Стрелки</b>, <b>Пробел</b> (ждать) |
+        <span style="color:#38bdf8">@</span> Герой &nbsp;
+        <span style="color:#4ade80">g</span>/<span style="color:#e2e8f0">S</span>/<span style="color:#f97316">O</span>/<span style="color:#ef4444">D</span> Враги &nbsp;
+        <span style="color:#f43f5e">!</span> Зелье &nbsp;
+        <span style="color:#38bdf8">+</span> Оружие &nbsp;
+        <span style="color:#facc15">$</span> Золото &nbsp;
+        <span style="color:#c084fc">&gt;</span> Спуск
+    </div>
+
+    <script>
+        function render(state) {
+            const p = state.player;
+            document.getElementById('stats').innerHTML = `
+                <span>Этаж: <b>${state.floor}</b></span>
+                <span style="color:#f87171">HP: <b>${p.hp}/${p.max_hp}</b></span>
+                <span style="color:#38bdf8">АТК: <b>${p.atk}</b></span>
+                <span style="color:#a78bfa">Ур: <b>${p.lvl}</b> (${p.xp}/${p.next_xp} XP)</span>
+                <span style="color:#facc15">Золото: <b>${p.gold}</b></span>
+            `;
+
+            let mapHtml = '';
+            for (const row of state.grid) {
+                for (const cell of row) {
+                    mapHtml += `<span style="color:${cell.color}">${cell.char}</span>`;
+                }
+                mapHtml += '\\n';
+            }
+            document.getElementById('map-box').innerHTML = mapHtml;
+
+            const logsEl = document.getElementById('logs');
+            logsEl.innerHTML = state.logs.map(l => `<div>&gt; ${l}</div>`).join('');
+            logsEl.scrollTop = logsEl.scrollHeight;
+        }
+
+        async function fetchState() {
+            const res = await fetch('/api/state');
+            render(await res.json());
+        }
+
+        async function sendMove(dx, dy) {
+            const res = await fetch('/api/move', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({dx, dy})
+            });
+            render(await res.json());
+        }
+
+        async function restartGame() {
+            const res = await fetch('/api/restart', {method: 'POST'});
+            render(await res.json());
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const keyMap = {
+                'ArrowUp': [0, -1], 'KeyW': [0, -1],
+                'ArrowDown': [0, 1], 'KeyS': [0, 1],
+                'ArrowLeft': [-1, 0], 'KeyA': [-1, 0],
+                'ArrowRight': [1, 0], 'KeyD': [1, 0],
+                'Space': [0, 0]
+            };
+            if (e.code === 'KeyR') {
+                restartGame();
+            } else if (keyMap[e.code]) {
+                e.preventDefault();
+                sendMove(...keyMap[e.code]);
+            }
+        });
+
+        fetchState();
+    </script>
+</body>
+</html>
+"""
+
+
+@app.route("/")
+def index():
+    return render_template_string(HTML_TEMPLATE)
+
+
+@app.route("/api/state")
+def api_state():
+    return jsonify(game.serialize())
+
+
+@app.route("/api/move", methods=["POST"])
+def api_move():
+    data = request.get_json(silent=True) or {}
+    dx = max(-1, min(1, int(data.get("dx", 0))))
+    dy = max(-1, min(1, int(data.get("dy", 0))))
+    game.step(dx, dy)
+    return jsonify(game.serialize())
+
+
+@app.route("/api/restart", methods=["POST"])
+def api_restart():
+    game.reset()
+    return jsonify(game.serialize())
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+

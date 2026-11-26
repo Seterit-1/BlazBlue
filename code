@@ -3,473 +3,991 @@ from flask import Flask, jsonify, render_template_string, request
 
 app = Flask(__name__)
 
-WIDTH = 38
-HEIGHT = 18
-FOV_RADIUS = 5
+BANNERS = {
+    "miyabi": {
+        "id": "miyabi",
+        "title": "МОРОЗНЫЙ КЛИНОК",
+        "subtitle": "ВЫДЕЛЕННЫЙ КАНАЛ // СЕКЦИЯ 6",
+        "accent": "#38bdf8",
+        "featured_s": {
+            "name": "Хосими Мияби",
+            "rank": "S",
+            "type": "Агент",
+            "attr": "Мороз • Аномалия",
+            "tag": "ГЛАВА СЕКЦИИ 6",
+        },
+        "featured_a": [
+            {"name": "Сокаку", "rank": "A", "type": "Агент", "attr": "Лёд • Поддержка"},
+            {"name": "Пайпер Уил", "rank": "A", "type": "Агент", "attr": "Физ. • Аномалия"},
+        ],
+    },
+    "ellen": {
+        "id": "ellen",
+        "title": "АКУЛА В ГОРНИЧНОЙ",
+        "subtitle": "ВЫДЕЛЕННЫЙ КАНАЛ // ВИКТОРИЯ",
+        "accent": "#fb7185",
+        "featured_s": {
+            "name": "Эллен Джо",
+            "rank": "S",
+            "type": "Агент",
+            "attr": "Лёд • Нападение",
+            "tag": "АГЕНТСТВО «ВИКТОРИЯ»",
+        },
+        "featured_a": [
+            {"name": "Антон Иванов", "rank": "A", "type": "Агент", "attr": "Электро • Нападение"},
+            {"name": "Бен Биггер", "rank": "A", "type": "Агент", "attr": "Огонь • Оборона"},
+        ],
+    },
+}
+
+STANDARD_S = [
+    {"name": "Фон Ликаон", "rank": "S", "type": "Агент", "attr": "Лёд • Устрашение"},
+    {"name": "Грейс Ховард", "rank": "S", "type": "Агент", "attr": "Электро • Аномалия"},
+    {"name": "Александрина", "rank": "S", "type": "Агент", "attr": "Электро • Поддержка"},
+    {"name": "Коляда Белобог", "rank": "S", "type": "Агент", "attr": "Огонь • Устрашение"},
+    {"name": "Солдат 11", "rank": "S", "type": "Агент", "attr": "Огонь • Нападение"},
+    {"name": "Нэкомата", "rank": "S", "type": "Агент", "attr": "Физ. • Нападение"},
+]
+
+STANDARD_A = [
+    {"name": "Энби Демара", "rank": "A", "type": "Агент", "attr": "Электро • Устрашение"},
+    {"name": "Билли Кид", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
+    {"name": "Николь Демара", "rank": "A", "type": "Агент", "attr": "Эфир • Поддержка"},
+    {"name": "Корин Уикс", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
+    {"name": "Люси", "rank": "A", "type": "Агент", "attr": "Огонь • Поддержка"},
+    {"name": "Сет Лоуэлл", "rank": "A", "type": "Агент", "attr": "Электро • Оборона"},
+    {"name": "Звезда сцены", "rank": "A", "type": "Амплификатор", "attr": "Поддержка"},
+    {"name": "Пароварка", "rank": "A", "type": "Амплификатор", "attr": "Устрашение"},
+    {"name": "Регулятор", "rank": "A", "type": "Амплификатор", "attr": "Нападение"},
+]
+
+B_ENGINES = [
+    {"name": "«Лунная фаза» I", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
+    {"name": "«Лунная фаза» II", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
+    {"name": "«Реверберация» I", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
+    {"name": "«Реверберация» II", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
+    {"name": "«Вихрь» — Стрела", "rank": "B", "type": "Амплификатор", "attr": "Устрашение"},
+    {"name": "«Вихрь» — Топор", "rank": "B", "type": "Амплификатор", "attr": "Устрашение"},
+    {"name": "«Магнитная буря»", "rank": "B", "type": "Амплификатор", "attr": "Аномалия"},
+    {"name": "«Идентификатор»", "rank": "B", "type": "Амплификатор", "attr": "Оборона"},
+]
 
 
-class RoguelikeGame:
+class ZZZGachaSimulator:
     def __init__(self):
         self.reset()
 
     def reset(self):
-        self.floor = 1
-        self.game_over = False
-        self.logs = ["Добро пожаловать в подземелье! Найдите спуск (>)."]
-        self.player = {
-            "x": 0,
-            "y": 0,
-            "hp": 30,
-            "max_hp": 30,
-            "atk": 5,
-            "lvl": 1,
-            "xp": 0,
-            "next_xp": 20,
-            "gold": 0,
-        }
-        self.generate_level()
+        self.polychromes = 16000
+        self.tapes = 20
+        self.pity_s = 0
+        self.pity_a = 0
+        self.guarantee_s = False
+        self.guarantee_a = False
+        self.total_pulls = 0
+        self.s_count = 0
+        self.a_count = 0
+        self.history = []
+        self.collection = {}
 
-    def log(self, message):
-        self.logs.append(message)
-        if len(self.logs) > 6:
-            self.logs.pop(0)
+    def get_s_probability(self):
+        # Базовый шанс 0.6%, Soft Pity начинается с 74-й крутки (+6% за каждую)
+        if self.pity_s < 74:
+            return 0.006
+        return min(1.0, 0.006 + (self.pity_s - 73) * 0.06)
 
-    def generate_level(self):
-        self.grid = [["#" for _ in range(WIDTH)] for _ in range(HEIGHT)]
-        self.explored = set()
-        self.enemies = []
-        self.items = {}
-        rooms = []
+    def pull_one(self, banner_id):
+        banner = BANNERS.get(banner_id, BANNERS["miyabi"])
+        self.pity_s += 1
+        self.pity_a += 1
+        self.total_pulls += 1
 
-        for _ in range(18):
-            w = random.randint(4, 8)
-            h = random.randint(4, 6)
-            x = random.randint(1, WIDTH - w - 1)
-            y = random.randint(1, HEIGHT - h - 1)
+        s_prob = self.get_s_probability()
+        roll = random.random()
 
-            overlap = False
-            for rx1, ry1, rx2, ry2 in rooms:
-                if (
-                    x <= rx2 + 1
-                    and x + w >= rx1 - 1
-                    and y <= ry2 + 1
-                    and y + h >= ry1 - 1
-                ):
-                    overlap = True
-                    break
-            if overlap:
-                continue
+        if roll < s_prob:
+            # Выпал ранг S
+            current_pity = self.pity_s
+            self.pity_s = 0
+            self.s_count += 1
 
-            for ry in range(y, y + h):
-                for rx in range(x, x + w):
-                    self.grid[ry][rx] = "."
-
-            if rooms:
-                prev_x = (rooms[-1][0] + rooms[-1][2]) // 2
-                prev_y = (rooms[-1][1] + rooms[-1][3]) // 2
-                curr_x = (x + x + w) // 2
-                curr_y = (y + y + h) // 2
-
-                if random.choice([True, False]):
-                    self._carve_h(prev_x, curr_x, prev_y)
-                    self._carve_v(prev_y, curr_y, curr_x)
-                else:
-                    self._carve_v(prev_y, curr_y, prev_x)
-                    self._carve_h(prev_x, curr_x, curr_y)
-
-            rooms.append((x, y, x + w, y + h))
-
-        self.player["x"] = (rooms[0][0] + rooms[0][2]) // 2
-        self.player["y"] = (rooms[0][1] + rooms[0][3]) // 2
-
-        end_x = (rooms[-1][0] + rooms[-1][2]) // 2
-        end_y = (rooms[-1][1] + rooms[-1][3]) // 2
-        self.grid[end_y][end_x] = ">"
-
-        scale = 1 + (self.floor - 1) * 0.25
-        pool = [
-            {"name": "Гоблин", "char": "g", "color": "#4ade80", "hp": 10, "atk": 3, "xp": 8},
-            {"name": "Скелет", "char": "S", "color": "#e2e8f0", "hp": 16, "atk": 5, "xp": 14},
-            {"name": "Орк", "char": "O", "color": "#f97316", "hp": 24, "atk": 7, "xp": 22},
-        ]
-        if self.floor >= 3:
-            pool.append(
-                {"name": "Дракон", "char": "D", "color": "#ef4444", "hp": 38, "atk": 10, "xp": 40}
-            )
-
-        for rx1, ry1, rx2, ry2 in rooms[1:]:
-            for _ in range(random.randint(1, 2)):
-                ex = random.randint(rx1, rx2 - 1)
-                ey = random.randint(ry1, ry2 - 1)
-                if (ex, ey) != (end_x, end_y) and not self.get_enemy_at(ex, ey):
-                    p = random.choice(pool)
-                    self.enemies.append({
-                        "x": ex,
-                        "y": ey,
-                        "name": p["name"],
-                        "char": p["char"],
-                        "color": p["color"],
-                        "hp": int(p["hp"] * scale),
-                        "max_hp": int(p["hp"] * scale),
-                        "atk": int(p["atk"] * scale),
-                        "xp": int(p["xp"] * scale),
-                    })
-
-            if random.random() < 0.7:
-                ix = random.randint(rx1, rx2 - 1)
-                iy = random.randint(ry1, ry2 - 1)
-                if (ix, iy) != (end_x, end_y) and not self.get_enemy_at(ix, iy):
-                    roll = random.random()
-                    if roll < 0.5:
-                        self.items[(ix, iy)] = {"type": "potion", "char": "!", "color": "#f43f5e"}
-                    elif roll < 0.8:
-                        self.items[(ix, iy)] = {"type": "gold", "char": "$", "color": "#facc15"}
-                    else:
-                        self.items[(ix, iy)] = {"type": "weapon", "char": "+", "color": "#38bdf8"}
-
-        self.update_fov()
-
-    def _carve_h(self, x1, x2, y):
-        for x in range(min(x1, x2), max(x1, x2) + 1):
-            self.grid[y][x] = "."
-
-    def _carve_v(self, y1, y2, x):
-        for y in range(min(y1, y2), max(y1, y2) + 1):
-            self.grid[y][x] = "."
-
-    def update_fov(self):
-        px, py = self.player["x"], self.player["y"]
-        for y in range(HEIGHT):
-            for x in range(WIDTH):
-                if (x - px) ** 2 + (y - py) ** 2 <= FOV_RADIUS ** 2:
-                    self.explored.add((x, y))
-
-    def get_enemy_at(self, x, y):
-        for enemy in self.enemies:
-            if enemy["x"] == x and enemy["y"] == y:
-                return enemy
-        return None
-
-    def gain_xp(self, amount):
-        self.player["xp"] += amount
-        while self.player["xp"] >= self.player["next_xp"]:
-            self.player["xp"] -= self.player["next_xp"]
-            self.player["lvl"] += 1
-            self.player["next_xp"] = int(self.player["next_xp"] * 1.5)
-            self.player["max_hp"] += 8
-            self.player["hp"] = self.player["max_hp"]
-            self.player["atk"] += 2
-            lvl = self.player["lvl"]
-            self.log(f"УРОВЕНЬ ПОВЫШЕН! Теперь {lvl} ур. (+8 HP, +2 АТК)")
-
-    def step(self, dx, dy):
-        if self.game_over:
-            return
-
-        px, py = self.player["x"], self.player["y"]
-        nx, ny = px + dx, py + dy
-
-        if dx == 0 and dy == 0:
-            self.log("Вы выжидаете ход...")
-            self.enemy_turn()
-            return
-
-        if not (0 <= nx < WIDTH and 0 <= ny < HEIGHT):
-            return
-        if self.grid[ny][nx] == "#":
-            return
-
-        target = self.get_enemy_at(nx, ny)
-        if target:
-            dmg = max(1, self.player["atk"] + random.randint(-1, 2))
-            target["hp"] -= dmg
-            if target["hp"] <= 0:
-                self.log(f"Побеждён {target['name']} (+{target['xp']} XP)!")
-                self.enemies.remove(target)
-                self.gain_xp(target["xp"])
+            if self.guarantee_s:
+                item = dict(banner["featured_s"])
+                status = "100% ГАРАНТ"
+                self.guarantee_s = False
             else:
-                self.log(f"Удар по {target['name']}: -{dmg} HP (осталось {target['hp']}).")
-        else:
-            self.player["x"], self.player["y"] = nx, ny
-
-            if (nx, ny) in self.items:
-                item = self.items.pop((nx, ny))
-                if item["type"] == "potion":
-                    self.player["hp"] = min(self.player["max_hp"], self.player["hp"] + 12)
-                    self.log("Вы выпили зелье лечения (+12 HP).")
-                elif item["type"] == "gold":
-                    coins = random.randint(10, 25) * self.floor
-                    self.player["gold"] += coins
-                    self.log(f"Найдено золото (+{coins}).")
-                elif item["type"] == "weapon":
-                    self.player["atk"] += 2
-                    self.log("Найден острый клинок (+2 к атаке)!")
-
-            if self.grid[ny][nx] == ">":
-                self.floor += 1
-                self.player["hp"] = min(self.player["max_hp"], self.player["hp"] + 5)
-                self.log(f"Вы спустились на {self.floor}-й этаж!")
-                self.generate_level()
-                return
-
-        self.enemy_turn()
-        self.update_fov()
-
-    def enemy_turn(self):
-        px, py = self.player["x"], self.player["y"]
-        for enemy in list(self.enemies):
-            dist = abs(enemy["x"] - px) + abs(enemy["y"] - py)
-            if dist == 1:
-                dmg = max(1, enemy["atk"] + random.randint(-1, 1))
-                self.player["hp"] -= dmg
-                self.log(f"{enemy['name']} атакует вас на {dmg} урона!")
-                if self.player["hp"] <= 0:
-                    self.player["hp"] = 0
-                    self.game_over = True
-                    self.log("ВЫ ПОГИБЛИ! Нажмите R или «Новая игра».")
-                    return
-            elif dist <= 6:
-                sx = 1 if px > enemy["x"] else (-1 if px < enemy["x"] else 0)
-                sy = 1 if py > enemy["y"] else (-1 if py < enemy["y"] else 0)
-                moves = [(enemy["x"] + sx, enemy["y"]), (enemy["x"], enemy["y"] + sy)]
-                random.shuffle(moves)
-                for cx, cy in moves:
-                    if (
-                        self.grid[cy][cx] != "#"
-                        and (cx, cy) != (px, py)
-                        and not self.get_enemy_at(cx, cy)
-                    ):
-                        enemy["x"], enemy["y"] = cx, cy
-                        break
-
-    def serialize(self):
-        px, py = self.player["x"], self.player["y"]
-        enemy_map = {(e["x"], e["y"]): e for e in self.enemies}
-        rows = []
-
-        for y in range(HEIGHT):
-            row = []
-            for x in range(WIDTH):
-                visible = (x - px) ** 2 + (y - py) ** 2 <= FOV_RADIUS ** 2
-                if (x, y) not in self.explored:
-                    row.append({"char": " ", "color": "#000000"})
-                    continue
-
-                if (x, y) == (px, py):
-                    char, color = "@", "#38bdf8"
-                elif visible and (x, y) in enemy_map:
-                    e = enemy_map[(x, y)]
-                    char, color = e["char"], e["color"]
-                elif visible and (x, y) in self.items:
-                    it = self.items[(x, y)]
-                    char, color = it["char"], it["color"]
+                if random.random() < 0.5:
+                    item = dict(banner["featured_s"])
+                    status = "ВЫИГРЫШ 50/50"
+                    self.guarantee_s = False
                 else:
-                    tile = self.grid[y][x]
-                    if tile == "#":
-                        char, color = "#", "#64748b" if visible else "#334155"
-                    elif tile == ">":
-                        char, color = ">", "#c084fc" if visible else "#6b21a8"
-                    else:
-                        char, color = ".", "#475569" if visible else "#1e293b"
+                    item = dict(random.choice(STANDARD_S))
+                    status = "ПРОИГРЫШ 50/50"
+                    self.guarantee_s = True
 
-                row.append({"char": char, "color": color})
-            rows.append(row)
+            item["pity"] = current_pity
+            item["status"] = status
+        else:
+            # Проверка ранга A (гарант на 10-й крутке, базовый шанс 9.4%)
+            a_prob = 1.0 if self.pity_a >= 10 else 0.094
+            if random.random() < a_prob:
+                self.pity_a = 0
+                self.a_count += 1
+                if self.guarantee_a or random.random() < 0.5:
+                    item = dict(random.choice(banner["featured_a"]))
+                    self.guarantee_a = False
+                else:
+                    item = dict(random.choice(STANDARD_A))
+                    self.guarantee_a = True
+                item["pity"] = None
+                item["status"] = "СИГНАЛ A"
+            else:
+                item = dict(random.choice(B_ENGINES))
+                item["pity"] = None
+                item["status"] = "БАЗОВЫЙ"
 
+        name = item["name"]
+        prev_count = self.collection.get(name, 0)
+        self.collection[name] = prev_count + 1
+        item["is_new"] = prev_count == 0
+        item["copies"] = self.collection[name]
+
+        self.history.insert(0, {
+            "pull_num": self.total_pulls,
+            "name": item["name"],
+            "rank": item["rank"],
+            "type": item["type"],
+            "pity": item["pity"],
+            "status": item["status"],
+        })
+        if len(self.history) > 80:
+            self.history.pop()
+
+        return item
+
+    def pull(self, count, banner_id):
+        if self.tapes < count:
+            needed = (count - self.tapes) * 160
+            if self.polychromes >= needed:
+                self.polychromes -= needed
+                self.tapes = count
+            else:
+                return None, "Недостаточно Полихромов и Шифрокопий!"
+
+        self.tapes -= count
+        results = [self.pull_one(banner_id) for _ in range(count)]
+        return results, None
+
+    def state(self):
         return {
-            "grid": rows,
-            "player": self.player,
-            "floor": self.floor,
-            "logs": self.logs,
-            "game_over": self.game_over,
+            "polychromes": self.polychromes,
+            "tapes": self.tapes,
+            "pity_s": self.pity_s,
+            "pity_a": self.pity_a,
+            "guarantee_s": self.guarantee_s,
+            "total_pulls": self.total_pulls,
+            "s_count": self.s_count,
+            "a_count": self.a_count,
+            "history": self.history,
+            "banners": BANNERS,
         }
 
 
-game = RoguelikeGame()
+sim = ZZZGachaSimulator()
 
-HTML_TEMPLATE = """
+HTML_PAGE = """
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Mini Roguelike — Python</title>
+    <title>ZZZ // ПОИСК СИГНАЛА</title>
     <style>
+        :root {
+            --bg: #0c0c0e;
+            --panel: #16161a;
+            --panel-light: #222228;
+            --lime: #d8fa00;
+            --orange: #ff6600;
+            --s-gold: #ffb800;
+            --a-purple: #d946ef;
+            --b-blue: #38bdf8;
+            --text: #f4f4f6;
+            --muted: #8e8e98;
+        }
+        * { box-sizing: border-box; }
         body {
-            background: #0f172a;
-            color: #e2e8f0;
-            font-family: Consolas, 'Courier New', monospace;
+            margin: 0;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 80% 20%, rgba(216, 250, 0, 0.06), transparent 40%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255,255,255,0.015) 0px,
+                    rgba(255,255,255,0.015) 8px,
+                    transparent 8px,
+                    transparent 16px
+                );
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+        /* CRT Scanlines */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Верхняя панель */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: rgba(18, 18, 22, 0.92);
+            border-bottom: 2px solid #27272f;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-badge {
+            background: var(--lime);
+            color: #000;
+            font-weight: 900;
+            font-style: italic;
+            padding: 4px 10px;
+            border-radius: 4px;
+            transform: skewX(-12deg);
+            letter-spacing: 1px;
+        }
+        .brand-title {
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: 1.5px;
+        }
+        .currencies {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #09090b;
+            border: 1px solid #32323c;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .dot-poly {
+            width: 12px; height: 12px;
+            background: linear-gradient(135deg, #f472b6, #38bdf8);
+            transform: rotate(45deg);
+        }
+        .dot-tape {
+            width: 14px; height: 10px;
+            background: linear-gradient(90deg, var(--orange), var(--lime));
+            border-radius: 2px;
+        }
+        .btn-topup {
+            background: var(--lime);
+            color: #000;
+            border: none;
+            font-weight: 900;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: transform 0.1s;
+        }
+        .btn-topup:hover { transform: scale(1.05); }
+
+        /* Основной контейнер */
+        .main {
+            flex: 1;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 22px;
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 820px) {
+            .main { grid-template-columns: 1fr; }
+        }
+
+        /* Выбор каналов */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .channel-tab {
+            background: var(--panel);
+            border: 2px solid #2a2a33;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+        .channel-tab.active {
+            border-color: var(--lime);
+            background: linear-gradient(135deg, #1f1f26, #282a1a);
+        }
+        .channel-tab .ch-rank {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--lime);
+            letter-spacing: 1px;
+        }
+        .channel-tab .ch-name {
+            font-size: 15px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* Карточка баннера */
+        .banner-stage {
+            background: var(--panel);
+            border: 2px solid #2b2b35;
+            border-radius: 20px;
+            padding: 26px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 430px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .banner-bg-text {
+            position: absolute;
+            right: -10px;
+            top: 10px;
+            font-size: 110px;
+            font-weight: 900;
+            font-style: italic;
+            color: rgba(255,255,255,0.03);
+            pointer-events: none;
+            line-height: 0.9;
+        }
+        .banner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tag-exclusive {
+            background: var(--orange);
+            color: #000;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .banner-title {
+            font-size: 34px;
+            font-weight: 900;
+            font-style: italic;
+            margin: 0;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .pity-box {
+            background: #0d0d10;
+            border: 1px solid #32323d;
+            border-radius: 12px;
+            padding: 12px 16px;
+            min-width: 210px;
+        }
+        .pity-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        .pity-row:last-child { margin-bottom: 0; }
+        .pity-val { font-weight: 900; color: var(--lime); }
+        .guarantee-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 900;
+        }
+        .g-on { background: var(--s-gold); color: #000; }
+        .g-off { background: #2c2c36; color: #ccc; }
+
+        /* Витрина агента */
+        .hero-showcase {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            background: rgba(10, 10, 13, 0.7);
+            border: 1px solid #2e2e38;
+            border-radius: 16px;
+            padding: 18px 22px;
+            flex-wrap: wrap;
+        }
+        .rank-emblem-s {
+            width: 68px;
+            height: 68px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ffd000, #ff6b00);
+            color: #000;
+            font-size: 42px;
+            font-weight: 900;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(255, 184, 0, 0.4);
+            flex-shrink: 0;
+        }
+        .hero-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 26px;
+            font-weight: 900;
+        }
+        .hero-meta {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .a-rateup {
+            margin-left: auto;
+            background: #18181f;
+            border: 1px solid #30303b;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+        .a-rateup b { color: var(--a-purple); display: block; margin-bottom: 4px; }
+
+        /* Кнопки круток ZZZ */
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .sub-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-sub {
+            background: #23232b;
+            color: var(--text);
+            border: 1px solid #383844;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-sub:hover { background: #2f2f3a; }
+        .pull-buttons {
+            display: flex;
+            gap: 14px;
+        }
+        .btn-pull {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 900;
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin: 0;
-            padding: 20px;
-            user-select: none;
+            min-width: 165px;
+            transition: transform 0.1s, filter 0.15s;
         }
-        h1 { margin: 0 0 10px 0; color: #38bdf8; font-size: 24px; }
-        .stats {
+        .btn-pull:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .btn-pull:active { transform: translateY(1px); }
+        .btn-x1 {
+            background: #e4e4e9;
+            color: #0e0e11;
+        }
+        .btn-x10 {
+            background: linear-gradient(90deg, var(--lime), #a3e635);
+            color: #0e0e11;
+            box-shadow: 0 6px 24px rgba(216, 250, 0, 0.28);
+        }
+        .btn-pull .p-label { font-size: 15px; font-style: italic; }
+        .btn-pull .p-cost { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+        /* Оверлей анимации TV-сигнала и результатов */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 11, 0.96);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .overlay.show { display: flex; }
+
+        /* Анимация телевизора */
+        .tv-screen {
+            width: 340px;
+            height: 220px;
+            border-radius: 24px;
+            border: 6px solid #2d2d37;
+            background: #050507;
             display: flex;
-            gap: 18px;
-            background: #1e293b;
-            padding: 10px 20px;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            margin-bottom: 12px;
-            font-size: 15px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(255,255,255,0.1);
         }
-        .stats span b { color: #f8fafc; }
-        #map-box {
-            background: #020617;
-            padding: 14px 18px;
-            border-radius: 8px;
-            border: 2px solid #334155;
-            font-size: 20px;
-            line-height: 1.15;
+        .tv-screen.rank-S {
+            border-color: var(--s-gold);
+            box-shadow: 0 0 80px rgba(255, 184, 0, 0.65);
+            animation: pulseS 0.4s infinite alternate;
+        }
+        .tv-screen.rank-A {
+            border-color: var(--a-purple);
+            box-shadow: 0 0 60px rgba(217, 70, 239, 0.5);
+        }
+        .tv-screen.rank-B {
+            border-color: var(--b-blue);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
+        }
+        @keyframes pulseS {
+            from { transform: scale(1); }
+            to { transform: scale(1.04); }
+        }
+        .tv-rank-text {
+            font-size: 76px;
+            font-weight: 900;
+            font-style: italic;
+        }
+        .tv-sub {
+            font-size: 13px;
             letter-spacing: 3px;
+            font-weight: 800;
+            margin-top: 6px;
         }
-        .bottom-panel {
-            display: flex;
-            gap: 16px;
-            width: 100%;
-            max-width: 780px;
-            margin-top: 12px;
-        }
-        #logs {
-            flex: 1;
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 10px 14px;
-            height: 120px;
-            overflow-y: auto;
-            font-size: 13px;
-            line-height: 1.45;
-        }
-        .controls {
+
+        /* Сетка выпавших предметов */
+        .results-grid {
             display: grid;
-            grid-template-columns: repeat(3, 46px);
-            grid-template-rows: repeat(3, 40px);
-            gap: 4px;
-        }
-        button {
-            background: #334155;
-            color: #f8fafc;
-            border: 1px solid #475569;
-            border-radius: 6px;
+            grid-template-columns: repeat(5, minmax(145px, 1fr));
+            gap: 12px;
+            max-width: 920px;
             width: 100%;
-            height: 100%;
-            font-family: inherit;
+            margin-bottom: 22px;
+        }
+        .results-grid.single {
+            grid-template-columns: minmax(220px, 280px);
+        }
+        @media (max-width: 800px) {
+            .results-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .drop-card {
+            background: #17171d;
+            border: 2px solid #2e2e38;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 145px;
+            position: relative;
+            animation: cardPop 0.25s ease-out backwards;
+        }
+        @keyframes cardPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .drop-card.card-S {
+            border-color: var(--s-gold);
+            background: linear-gradient(160deg, #2b2108, #18181f);
+            box-shadow: 0 0 25px rgba(255, 184, 0, 0.35);
+        }
+        .drop-card.card-A {
+            border-color: var(--a-purple);
+            background: linear-gradient(160deg, #27122c, #18181f);
+        }
+        .drop-card.card-B {
+            border-color: #2c3545;
+        }
+        .drop-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drop-rank {
+            font-size: 22px;
+            font-weight: 900;
+            font-style: italic;
+        }
+        .card-S .drop-rank { color: var(--s-gold); }
+        .card-A .drop-rank { color: var(--a-purple); }
+        .card-B .drop-rank { color: var(--b-blue); }
+        .badge-new {
+            background: var(--lime);
+            color: #000;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .drop-name {
             font-size: 15px;
-            cursor: pointer;
+            font-weight: 800;
+            margin: 10px 0 4px 0;
         }
-        button:hover { background: #475569; }
-        .legend {
-            margin-top: 12px;
+        .drop-meta {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .drop-status {
+            margin-top: 8px;
+            font-size: 10px;
+            font-weight: 900;
+            color: var(--s-gold);
+        }
+
+        /* Модалка истории */
+        .history-modal {
+            background: var(--panel);
+            border: 2px solid #343440;
+            border-radius: 18px;
+            padding: 22px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .history-list {
+            overflow-y: auto;
+            margin: 14px 0;
+            border-top: 1px solid #2b2b34;
+        }
+        .hist-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 6px;
+            border-bottom: 1px solid #22222a;
             font-size: 13px;
-            color: #94a3b8;
-            text-align: center;
         }
-        .restart-btn {
-            margin-top: 10px;
-            width: auto;
-            padding: 8px 18px;
-            background: #0284c7;
-            border: none;
-            font-weight: bold;
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--orange);
+            color: #000;
+            font-weight: 900;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: none;
+            z-index: 200;
         }
     </style>
 </head>
 <body>
-    <h1>PYTHON MINI-ROGUELIKE</h1>
-    <div class="stats" id="stats"></div>
-    <pre id="map-box"></pre>
-
-    <div class="bottom-panel">
-        <div id="logs"></div>
-        <div class="controls">
-            <div></div>
-            <button onclick="sendMove(0, -1)">▲</button>
-            <div></div>
-            <button onclick="sendMove(-1, 0)">◀</button>
-            <button onclick="sendMove(0, 0)" title="Ждать">•</button>
-            <button onclick="sendMove(1, 0)">▶</button>
-            <div></div>
-            <button onclick="sendMove(0, 1)">▼</button>
-            <div></div>
+    <div class="topbar">
+        <div class="brand">
+            <span class="brand-badge">ZZZ // SIGNAL</span>
+            <span class="brand-title">ПОИСК СИГНАЛА</span>
+        </div>
+        <div class="currencies">
+            <div class="pill">
+                <span class="dot-poly"></span>
+                <span id="poly-val">0</span>
+            </div>
+            <div class="pill">
+                <span class="dot-tape"></span>
+                <span id="tape-val">0</span>
+            </div>
+            <button class="btn-topup" onclick="topup()">+1600 ПОЛИХРОМОВ</button>
         </div>
     </div>
 
-    <button class="restart-btn" onclick="restartGame()">Новая игра (R)</button>
+    <div class="main">
+        <div class="sidebar" id="sidebar"></div>
 
-    <div class="legend">
-        Управление: <b>WASD / Стрелки</b>, <b>Пробел</b> (ждать) |
-        <span style="color:#38bdf8">@</span> Герой &nbsp;
-        <span style="color:#4ade80">g</span>/<span style="color:#e2e8f0">S</span>/<span style="color:#f97316">O</span>/<span style="color:#ef4444">D</span> Враги &nbsp;
-        <span style="color:#f43f5e">!</span> Зелье &nbsp;
-        <span style="color:#38bdf8">+</span> Оружие &nbsp;
-        <span style="color:#facc15">$</span> Золото &nbsp;
-        <span style="color:#c084fc">&gt;</span> Спуск
+        <div class="banner-stage" id="banner-stage">
+            <div class="banner-bg-text">SIGNAL</div>
+
+            <div class="banner-header">
+                <div>
+                    <div class="tag-exclusive" id="b-sub">ВЫДЕЛЕННЫЙ КАНАЛ</div>
+                    <h1 class="banner-title" id="b-title">...</h1>
+                </div>
+                <div class="pity-box">
+                    <div class="pity-row">
+                        <span>Гарант S-ранга:</span>
+                        <span class="pity-val" id="pity-s">0 / 90</span>
+                    </div>
+                    <div class="pity-row">
+                        <span>Гарант A-ранга:</span>
+                        <span class="pity-val" id="pity-a">0 / 10</span>
+                    </div>
+                    <div class="pity-row">
+                        <span>Статус S:</span>
+                        <span id="guarantee-badge" class="guarantee-badge g-off">50 / 50</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-showcase">
+                <div class="rank-emblem-s">S</div>
+                <div class="hero-info">
+                    <div style="font-size:11px; color:var(--lime); font-weight:900;" id="h-tag"></div>
+                    <h2 id="h-name">...</h2>
+                    <div class="hero-meta" id="h-attr">...</div>
+                </div>
+                <div class="a-rateup" id="a-rateup"></div>
+            </div>
+
+            <div class="actions-bar">
+                <div class="sub-actions">
+                    <button class="btn-sub" onclick="openHistory()">История (<span id="total-pulls">0</span>)</button>
+                    <button class="btn-sub" onclick="resetSim()">Сброс</button>
+                </div>
+                <div class="pull-buttons">
+                    <button class="btn-pull btn-x1" onclick="doPull(1)">
+                        <span class="p-label">ПОИСК СИГНАЛА x1</span>
+                        <span class="p-cost">1 Шифрокопия (160)</span>
+                    </button>
+                    <button class="btn-pull btn-x10" onclick="doPull(10)">
+                        <span class="p-label">ПОИСК СИГНАЛА x10</span>
+                        <span class="p-cost">10 Шифрокопий (1600)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <!-- Оверлей анимации и выпадения -->
+    <div class="overlay" id="pull-overlay">
+        <div id="tv-phase">
+            <div class="tv-screen" id="tv-screen">
+                <div class="tv-rank-text" id="tv-rank">S</div>
+                <div class="tv-sub" id="tv-sub">СИГНАЛ ЗАФИКСИРОВАН</div>
+            </div>
+        </div>
+        <div id="results-phase" style="display:none; width:100%; flex-direction:column; align-items:center;">
+            <div class="results-grid" id="results-grid"></div>
+            <button class="btn-pull btn-x10" onclick="closePullOverlay()">
+                <span class="p-label">ПОДТВЕРДИТЬ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Оверлей истории -->
+    <div class="overlay" id="history-overlay">
+        <div class="history-modal">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">ЖУРНАЛ СИГНАЛОВ (S: <span id="stat-s">0</span> | A: <span id="stat-a">0</span>)</h3>
+                <button class="btn-sub" onclick="closeHistory()">Закрыть</button>
+            </div>
+            <div class="history-list" id="history-list"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
     <script>
-        function render(state) {
-            const p = state.player;
-            document.getElementById('stats').innerHTML = `
-                <span>Этаж: <b>${state.floor}</b></span>
-                <span style="color:#f87171">HP: <b>${p.hp}/${p.max_hp}</b></span>
-                <span style="color:#38bdf8">АТК: <b>${p.atk}</b></span>
-                <span style="color:#a78bfa">Ур: <b>${p.lvl}</b> (${p.xp}/${p.next_xp} XP)</span>
-                <span style="color:#facc15">Золото: <b>${p.gold}</b></span>
-            `;
+        let appState = null;
+        let currentBanner = 'miyabi';
 
-            let mapHtml = '';
-            for (const row of state.grid) {
-                for (const cell of row) {
-                    mapHtml += `<span style="color:${cell.color}">${cell.char}</span>`;
-                }
-                mapHtml += '\\n';
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2400);
+        }
+
+        function renderState() {
+            if (!appState) return;
+            document.getElementById('poly-val').textContent = appState.polychromes;
+            document.getElementById('tape-val').textContent = appState.tapes;
+            document.getElementById('pity-s').textContent = `${appState.pity_s} / 90`;
+            document.getElementById('pity-a').textContent = `${appState.pity_a} / 10`;
+            document.getElementById('total-pulls').textContent = appState.total_pulls;
+
+            const gBadge = document.getElementById('guarantee-badge');
+            if (appState.guarantee_s) {
+                gBadge.textContent = '100% ГАРАНТ';
+                gBadge.className = 'guarantee-badge g-on';
+            } else {
+                gBadge.textContent = '50 / 50';
+                gBadge.className = 'guarantee-badge g-off';
             }
-            document.getElementById('map-box').innerHTML = mapHtml;
 
-            const logsEl = document.getElementById('logs');
-            logsEl.innerHTML = state.logs.map(l => `<div>&gt; ${l}</div>`).join('');
-            logsEl.scrollTop = logsEl.scrollHeight;
-        }
-
-        async function fetchState() {
-            const res = await fetch('/api/state');
-            render(await res.json());
-        }
-
-        async function sendMove(dx, dy) {
-            const res = await fetch('/api/move', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({dx, dy})
+            // Вкладки каналов
+            const sidebar = document.getElementById('sidebar');
+            sidebar.innerHTML = '';
+            Object.values(appState.banners).forEach(b => {
+                const div = document.createElement('div');
+                div.className = 'channel-tab' + (b.id === currentBanner ? ' active' : '');
+                div.innerHTML = `
+                    <div class="ch-rank">РАНГ S // ВЫДЕЛЕННЫЙ</div>
+                    <div class="ch-name">${b.featured_s.name}</div>
+                `;
+                div.onclick = () => { currentBanner = b.id; renderState(); };
+                sidebar.appendChild(div);
             });
-            render(await res.json());
+
+            // Текущий баннер
+            const b = appState.banners[currentBanner];
+            document.getElementById('b-sub').textContent = b.subtitle;
+            document.getElementById('b-title').textContent = b.title;
+            document.getElementById('b-title').style.color = b.accent;
+            document.getElementById('h-tag').textContent = b.featured_s.tag;
+            document.getElementById('h-name').textContent = b.featured_s.name;
+            document.getElementById('h-attr').textContent = `${b.featured_s.type} • ${b.featured_s.attr}`;
+
+            const aNames = b.featured_a.map(x => `${x.name} (${x.attr})`).join('<br>');
+            document.getElementById('a-rateup').innerHTML = `<b>ПОВЫШЕННЫЙ ШАНС A:</b>${aNames}`;
         }
 
-        async function restartGame() {
-            const res = await fetch('/api/restart', {method: 'POST'});
-            render(await res.json());
+        async function loadState() {
+            const res = await fetch('/api/state');
+            appState = await res.json();
+            renderState();
         }
 
-        document.addEventListener('keydown', (e) => {
-            const keyMap = {
-                'ArrowUp': [0, -1], 'KeyW': [0, -1],
-                'ArrowDown': [0, 1], 'KeyS': [0, 1],
-                'ArrowLeft': [-1, 0], 'KeyA': [-1, 0],
-                'ArrowRight': [1, 0], 'KeyD': [1, 0],
-                'Space': [0, 0]
-            };
-            if (e.code === 'KeyR') {
-                restartGame();
-            } else if (keyMap[e.code]) {
-                e.preventDefault();
-                sendMove(...keyMap[e.code]);
+        async function topup() {
+            const res = await fetch('/api/topup', { method: 'POST' });
+            appState = await res.json();
+            renderState();
+            showToast('+1600 Полихромов зачислено!');
+        }
+
+        async function resetSim() {
+            const res = await fetch('/api/reset', { method: 'POST' });
+            appState = await res.json();
+            renderState();
+            showToast('Статистика и гарант сброшены');
+        }
+
+        async function doPull(count) {
+            const res = await fetch('/api/pull', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ count, banner_id: currentBanner })
+            });
+            const data = await res.json();
+            if (data.error) {
+                showToast(data.error);
+                return;
             }
-        });
+            appState = data.state;
+            renderState();
+            playSignalAnimation(data.results);
+        }
 
-        fetchState();
+        function playSignalAnimation(results) {
+            const overlay = document.getElementById('pull-overlay');
+            const tvPhase = document.getElementById('tv-phase');
+            const resPhase = document.getElementById('results-phase');
+            const tvScreen = document.getElementById('tv-screen');
+            const tvRank = document.getElementById('tv-rank');
+            const tvSub = document.getElementById('tv-sub');
+
+            // Определяем наивысший ранг в пачке
+            let best = 'B';
+            if (results.some(r => r.rank === 'S')) best = 'S';
+            else if (results.some(r => r.rank === 'A')) best = 'A';
+
+            tvScreen.className = 'tv-screen rank-' + best;
+            tvRank.textContent = best;
+            tvRank.style.color = best === 'S' ? '#ffb800' : (best === 'A' ? '#d946ef' : '#38bdf8');
+            tvSub.textContent = best === 'S' ? 'ЗОЛОТОЙ СИГНАЛ!' : (best === 'A' ? 'СИГНАЛ РАНГА A' : 'СТАНДАРТНЫЙ СИГНАЛ');
+
+            tvPhase.style.display = 'block';
+            resPhase.style.display = 'none';
+            overlay.classList.add('show');
+
+            setTimeout(() => {
+                tvPhase.style.display = 'none';
+                resPhase.style.display = 'flex';
+                renderResults(results);
+            }, 950);
+        }
+
+        function renderResults(results) {
+            const grid = document.getElementById('results-grid');
+            grid.className = 'results-grid' + (results.length === 1 ? ' single' : '');
+            grid.innerHTML = '';
+
+            results.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = `drop-card card-${item.rank}`;
+                card.style.animationDelay = `${idx * 0.05}s`;
+                card.innerHTML = `
+                    <div class="drop-top">
+                        <span class="drop-rank">${item.rank}</span>
+                        ${item.is_new ? '<span class="badge-new">NEW</span>' : `<span style="font-size:11px;color:#888;">x${item.copies}</span>`}
+                    </div>
+                    <div>
+                        <div class="drop-name">${item.name}</div>
+                        <div class="drop-meta">${item.type} • ${item.attr}</div>
+                        ${item.rank === 'S' ? `<div class="drop-status">${item.status} (${item.pity} крутка)</div>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function closePullOverlay() {
+            document.getElementById('pull-overlay').classList.remove('show');
+        }
+
+        function openHistory() {
+            document.getElementById('stat-s').textContent = appState.s_count;
+            document.getElementById('stat-a').textContent = appState.a_count;
+            const list = document.getElementById('history-list');
+            list.innerHTML = appState.history.map(h => {
+                const color = h.rank === 'S' ? '#ffb800' : (h.rank === 'A' ? '#d946ef' : '#38bdf8');
+                const extra = h.pity ? ` • ${h.status} [${h.pity} крутка]` : '';
+                return `
+                    <div class="hist-row">
+                        <span><b style="color:${color}">[${h.rank}]</b> ${h.name} <span style="color:#777">(${h.type})</span></span>
+                        <span style="color:${color}; font-weight:700;">#${h.pull_num}${extra}</span>
+                    </div>
+                `;
+            }).join('') || '<div style="padding:16px;color:#777;">История пока пуста</div>';
+            document.getElementById('history-overlay').classList.add('show');
+        }
+
+        function closeHistory() {
+            document.getElementById('history-overlay').classList.remove('show');
+        }
+
+        loadState();
     </script>
 </body>
 </html>
@@ -478,29 +996,36 @@ HTML_TEMPLATE = """
 
 @app.route("/")
 def index():
-    return render_template_string(HTML_TEMPLATE)
+    return render_template_string(HTML_PAGE)
 
 
 @app.route("/api/state")
 def api_state():
-    return jsonify(game.serialize())
+    return jsonify(sim.state())
 
 
-@app.route("/api/move", methods=["POST"])
-def api_move():
+@app.route("/api/pull", methods=["POST"])
+def api_pull():
     data = request.get_json(silent=True) or {}
-    dx = max(-1, min(1, int(data.get("dx", 0))))
-    dy = max(-1, min(1, int(data.get("dy", 0))))
-    game.step(dx, dy)
-    return jsonify(game.serialize())
+    count = 10 if int(data.get("count", 1)) == 10 else 1
+    banner_id = data.get("banner_id", "miyabi")
+    results, err = sim.pull(count, banner_id)
+    if err:
+        return jsonify({"error": err}), 400
+    return jsonify({"results": results, "state": sim.state()})
 
 
-@app.route("/api/restart", methods=["POST"])
-def api_restart():
-    game.reset()
-    return jsonify(game.serialize())
+@app.route("/api/topup", methods=["POST"])
+def api_topup():
+    sim.polychromes += 1600
+    return jsonify(sim.state())
+
+
+@app.route("/api/reset", methods=["POST"])
+def api_reset():
+    sim.reset()
+    return jsonify(sim.state())
 
 
 if __name__ == "__main__":
     app.run(debug=True)
-

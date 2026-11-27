@@ -78,7 +78,10 @@ BANNERS = {
     },
 }
 
+# Стандартный пул S-ранга (выпадает при проигрыше 50/50)
 STANDARD_S_AGENTS = [
+    {"model_id": "marin", "name": "Марин Китагава", "rank": "S", "type": "Агент", "attr": "Эфир • Аномалия"},
+    {"model_id": "pyaterka", "name": "Пятёрка (5opka)", "rank": "S", "type": "Агент", "attr": "Хаос • Поддержка [42]"},
     {"model_id": "lycaon", "name": "Фон Ликаон", "rank": "S", "type": "Агент", "attr": "Лёд • Устрашение"},
     {"model_id": "grace", "name": "Грейс Ховард", "rank": "S", "type": "Агент", "attr": "Электро • Аномалия"},
     {"model_id": "rina", "name": "Александрина", "rank": "S", "type": "Агент", "attr": "Электро • Поддержка"},
@@ -270,7 +273,7 @@ HTML_PAGE = r"""
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>ZZZ // ПОИСК СИГНАЛА — STAGE & MODELS</title>
+    <title>ZZZ // ПОИСК СИГНАЛА — CUSTOM BANNERS & 50/50</title>
     <style>
         :root {
             --bg: #0b0b0e;
@@ -379,7 +382,7 @@ HTML_PAGE = r"""
         /* Основной макет */
         .main {
             flex: 1;
-            max-width: 1140px;
+            max-width: 1160px;
             width: 100%;
             margin: 0 auto;
             padding: 20px;
@@ -405,6 +408,7 @@ HTML_PAGE = r"""
         .channel-tab .ch-rank { font-size: 11px; font-weight: 900; color: var(--lime); }
         .channel-tab .ch-name { font-size: 15px; font-weight: 800; margin-top: 3px; }
 
+        /* Сцена баннера с тематическим фоном */
         .banner-stage {
             background: var(--panel);
             border: 2px solid #2b2b35;
@@ -415,15 +419,44 @@ HTML_PAGE = r"""
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 440px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            min-height: 460px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+            transition: border-color 0.25s;
         }
-        .banner-bg-text {
+        .banner-themed-bg {
             position: absolute;
-            right: -10px; top: 8px;
-            font-size: 110px; font-weight: 900; font-style: italic;
-            color: rgba(255,255,255,0.025);
+            inset: 0;
+            z-index: 0;
             pointer-events: none;
+        }
+        .banner-themed-bg svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .banner-hero-art {
+            position: absolute;
+            right: 24px;
+            bottom: 62px;
+            width: 265px;
+            height: 315px;
+            z-index: 1;
+            pointer-events: none;
+            filter: drop-shadow(0 12px 24px rgba(0,0,0,0.85));
+            transition: transform 0.3s ease;
+        }
+        .banner-hero-art svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        @media (max-width: 720px) {
+            .banner-hero-art { width: 170px; height: 210px; right: 8px; opacity: 0.55; }
+        }
+
+        .banner-header, .hero-showcase, .actions-bar {
+            position: relative;
+            z-index: 2;
         }
         .banner-header {
             display: flex;
@@ -443,15 +476,17 @@ HTML_PAGE = r"""
             margin-bottom: 8px;
         }
         .banner-title {
-            font-size: 32px;
+            font-size: 34px;
             font-weight: 900;
             font-style: italic;
             margin: 0;
             text-transform: uppercase;
+            text-shadow: 0 4px 16px rgba(0,0,0,0.85);
         }
         .pity-box {
-            background: #0d0d10;
-            border: 1px solid #32323d;
+            background: rgba(11, 11, 15, 0.86);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.14);
             border-radius: 12px;
             padding: 11px 15px;
             min-width: 220px;
@@ -476,24 +511,18 @@ HTML_PAGE = r"""
         .hero-showcase {
             display: flex;
             align-items: center;
-            gap: 18px;
+            gap: 16px;
             margin: 18px 0;
-            background: rgba(10, 10, 13, 0.72);
-            border: 1px solid #2e2e38;
+            max-width: 590px;
+            background: rgba(10, 10, 14, 0.78);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.12);
             border-radius: 16px;
-            padding: 14px 20px;
+            padding: 14px 18px;
             flex-wrap: wrap;
         }
-        .banner-preview-model {
-            width: 96px;
-            height: 110px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
         .rank-emblem-s {
-            width: 58px; height: 58px;
+            width: 56px; height: 56px;
             border-radius: 14px;
             background: linear-gradient(135deg, #ffd000, #ff6b00);
             color: #000;
@@ -503,16 +532,16 @@ HTML_PAGE = r"""
             flex-shrink: 0;
         }
         .hero-info h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 900; }
-        .hero-meta { color: var(--muted); font-size: 14px; font-weight: 700; }
+        .hero-meta { color: #cbd5e1; font-size: 13px; font-weight: 700; }
         .a-rateup {
-            margin-left: auto;
-            background: #18181f;
-            border: 1px solid #30303b;
-            border-radius: 10px;
-            padding: 10px 14px;
+            width: 100%;
+            margin-top: 4px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.08);
             font-size: 12px;
+            color: #e2e8f0;
         }
-        .a-rateup b { color: var(--a-purple); display: block; margin-bottom: 4px; }
+        .a-rateup b { color: var(--a-purple); margin-right: 6px; }
 
         .actions-bar {
             display: flex;
@@ -523,9 +552,9 @@ HTML_PAGE = r"""
         }
         .sub-actions { display: flex; gap: 8px; }
         .btn-sub {
-            background: #23232b;
+            background: rgba(28, 28, 36, 0.9);
             color: var(--text);
-            border: 1px solid #383844;
+            border: 1px solid #424250;
             padding: 10px 14px;
             border-radius: 10px;
             font-weight: 700;
@@ -551,7 +580,7 @@ HTML_PAGE = r"""
         .btn-x10 {
             background: linear-gradient(90deg, var(--lime), #a3e635);
             color: #0e0e11;
-            box-shadow: 0 6px 24px rgba(216, 250, 0, 0.25);
+            box-shadow: 0 6px 24px rgba(216, 250, 0, 0.28);
         }
         .btn-pull .p-label { font-size: 15px; font-style: italic; }
         .btn-pull .p-cost { font-size: 12px; opacity: 0.85; margin-top: 2px; }
@@ -775,8 +804,8 @@ HTML_PAGE = r"""
             pointer-events: none;
         }
         .model-wrapper {
-            width: min(460px, 82vw);
-            height: min(520px, 64vh);
+            width: min(470px, 84vw);
+            height: min(530px, 65vh);
             display: flex;
             align-items: flex-end;
             justify-content: center;
@@ -996,8 +1025,11 @@ HTML_PAGE = r"""
     <div class="main">
         <div class="sidebar" id="sidebar"></div>
 
-        <div class="banner-stage">
-            <div class="banner-bg-text">SIGNAL</div>
+        <div class="banner-stage" id="banner-stage">
+            <!-- Тематический фон баннера -->
+            <div class="banner-themed-bg" id="banner-themed-bg"></div>
+            <!-- Крупный арт ивентовой легендарки на баннере -->
+            <div class="banner-hero-art" id="banner-hero-art"></div>
 
             <div class="banner-header">
                 <div>
@@ -1021,7 +1053,6 @@ HTML_PAGE = r"""
             </div>
 
             <div class="hero-showcase">
-                <div class="banner-preview-model" id="banner-model-preview"></div>
                 <div class="rank-emblem-s">S</div>
                 <div class="hero-info">
                     <div style="font-size:11px; color:var(--lime); font-weight:900;" id="h-tag"></div>
@@ -1146,13 +1177,105 @@ HTML_PAGE = r"""
         }
 
         /* =====================================================================
-           УНИКАЛЬНЫЕ ПОДИУМЫ ДЛЯ ЛЕГЕНДАРОК (S) И СТАНДАРТНЫЕ ДЛЯ (A / B)
+           ТЕМАТИЧЕСКИЕ ФОНЫ ДЛЯ КАЖДОГО БАННЕРА В ГЛАВНОМ МЕНЮ
+           ===================================================================== */
+        function buildBannerBackgroundSVG(bannerId) {
+            if (bannerId === 'char_miyabi') {
+                // ФОН БАННЕРА МИЯБИ: Ледяной храм Секции 6, ворота Тории, морозные вспышки и духи-лисы
+                return `
+                <svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="bnMiyabi" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#081d33"/>
+                            <stop offset="50%" stop-color="#0d3559"/>
+                            <stop offset="100%" stop-color="#05101f"/>
+                        </linearGradient>
+                        <radialGradient id="frostGlow" cx="78%" cy="48%" r="48%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="900" height="480" fill="url(#bnMiyabi)"/>
+                    <rect width="900" height="480" fill="url(#frostGlow)"/>
+                    <!-- Диагональный ледяной разрез катаны -->
+                    <polygon points="0,390 900,80 900,145 0,455" fill="rgba(125,211,252,0.12)"/>
+                    <line x1="0" y1="420" x2="900" y2="110" stroke="#7dd3fc" stroke-width="2.5" opacity="0.55"/>
+                    <!-- Ворота Тории Секции 6 на фоне справа -->
+                    <g transform="translate(520, 35)" opacity="0.28" stroke="#38bdf8" fill="none">
+                        <path d="M20,30 Q175,65 330,30" stroke-width="14"/>
+                        <line x1="50" y1="80" x2="300" y2="80" stroke-width="8"/>
+                        <line x1="90" y1="42" x2="80" y2="430" stroke-width="11"/>
+                        <line x1="260" y1="42" x2="270" y2="430" stroke-width="11"/>
+                    </g>
+                    <!-- Кристаллы льда и снежинки -->
+                    <polygon points="620,480 655,350 690,480" fill="#38bdf8" opacity="0.22"/>
+                    <polygon points="810,480 845,320 885,480" fill="#7dd3fc" opacity="0.25"/>
+                    <circle cx="560" cy="140" r="14" fill="#38bdf8" opacity="0.35"/>
+                    <circle cx="560" cy="140" r="5" fill="#ffffff"/>
+                    <circle cx="835" cy="195" r="18" fill="#38bdf8" opacity="0.3"/>
+                    <circle cx="835" cy="195" r="6" fill="#ffffff"/>
+                    <text x="530" y="455" fill="rgba(186,230,253,0.12)" font-size="68" font-weight="900" font-style="italic">SECTION 6</text>
+                </svg>`;
+            }
+
+            if (bannerId === 'char_ellen') {
+                // ФОН БАННЕРА ЭЛЛЕН ДЖО: Ало-чёрная тема горничной-акулы, челюсти и ледяные брызги
+                return `
+                <svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="bnEllen" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#19050b"/>
+                            <stop offset="55%" stop-color="#3f0818"/>
+                            <stop offset="100%" stop-color="#0d0407"/>
+                        </linearGradient>
+                        <radialGradient id="sharkGlow" cx="76%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="900" height="480" fill="url(#bnEllen)"/>
+                    <rect width="900" height="480" fill="url(#sharkGlow)"/>
+                    <!-- Огромный силуэт акульего плавника и челюстей справа -->
+                    <path d="M580,450 C595,180 710,75 810,55 C750,185 745,310 790,450 Z" fill="rgba(251,113,133,0.16)" stroke="#fb7185" stroke-width="2"/>
+                    <polygon points="480,0 530,0 410,480 360,480" fill="rgba(244,63,94,0.12)"/>
+                    <polygon points="560,0 590,0 470,480 440,480" fill="rgba(56,189,248,0.10)"/>
+                    <!-- Викторианская кружевная розетка -->
+                    <circle cx="715" cy="240" r="175" fill="none" stroke="#fda4af" stroke-width="3" stroke-dasharray="10 8" opacity="0.32"/>
+                    <circle cx="715" cy="240" r="145" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.28"/>
+                    <text x="515" y="455" fill="rgba(253,164,175,0.12)" font-size="64" font-weight="900" font-style="italic">VICTORIA</text>
+                </svg>`;
+            }
+
+            // ФОН БАННЕРА АМПЛИФИКАТОРА: Золотой резонанс и ледяные волны
+            return `
+            <svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <linearGradient id="bnWeng" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#171207"/>
+                        <stop offset="55%" stop-color="#332308"/>
+                        <stop offset="100%" stop-color="#0b0905"/>
+                    </linearGradient>
+                    <radialGradient id="goldGlow" cx="76%" cy="48%" r="50%">
+                        <stop offset="0%" stop-color="#ffb800" stop-opacity="0.42"/>
+                        <stop offset="100%" stop-color="#ffb800" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="900" height="480" fill="url(#bnWeng)"/>
+                <rect width="900" height="480" fill="url(#goldGlow)"/>
+                <circle cx="715" cy="240" r="190" fill="none" stroke="#ffb800" stroke-width="3" stroke-dasharray="28 14" opacity="0.38"/>
+                <circle cx="715" cy="240" r="145" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.35"/>
+                <polygon points="0,360 900,120 900,165 0,405" fill="rgba(255,184,0,0.1)"/>
+                <text x="510" y="455" fill="rgba(253,224,71,0.12)" font-size="64" font-weight="900" font-style="italic">W-ENGINE</text>
+            </svg>`;
+        }
+
+        /* =====================================================================
+           УНИКАЛЬНЫЕ ПОДИУМЫ ДЛЯ ЛЕГЕНДАРОК (ВКЛЮЧАЯ МАРИН КИТАГАВУ И ПЯТЁРКУ)
            ===================================================================== */
         function buildPodiumSVG(item) {
             const id = item.model_id;
             const rank = item.rank;
 
-            // B-ранг: Индустриальный синий подиум
             if (rank === 'B') {
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
@@ -1162,24 +1285,17 @@ HTML_PAGE = r"""
                             <stop offset="65%" stop-color="#07101c"/>
                             <stop offset="100%" stop-color="#04060a"/>
                         </radialGradient>
-                        <linearGradient id="discB" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#0284c7"/>
-                            <stop offset="50%" stop-color="#38bdf8"/>
-                            <stop offset="100%" stop-color="#0284c7"/>
-                        </linearGradient>
                     </defs>
                     <rect width="1200" height="800" fill="url(#bgB)"/>
                     <polygon points="380,0 820,0 720,620 480,620" fill="rgba(56,189,248,0.06)"/>
                     <g transform="translate(600, 625)">
                         <ellipse cx="0" cy="24" rx="280" ry="62" fill="#061524" stroke="#1e3a5f" stroke-width="3"/>
-                        <ellipse cx="0" cy="10" rx="240" ry="50" fill="#0b2239" stroke="url(#discB)" stroke-width="5"/>
+                        <ellipse cx="0" cy="10" rx="240" ry="50" fill="#0b2239" stroke="#38bdf8" stroke-width="5"/>
                         <ellipse cx="0" cy="6" rx="185" ry="36" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="18 10"/>
-                        <ellipse cx="0" cy="4" rx="130" ry="24" fill="rgba(56,189,248,0.18)"/>
                     </g>
                 </svg>`;
             }
 
-            // A-ранг: Неоновый уличный подиум ZZZ (фиолетовый + лайм)
             if (rank === 'A') {
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
@@ -1191,23 +1307,152 @@ HTML_PAGE = r"""
                         </radialGradient>
                     </defs>
                     <rect width="1200" height="800" fill="url(#bgA)"/>
-                    <polygon points="320,0 880,0 750,625 450,625" fill="rgba(217,70,239,0.09)"/>
-                    <!-- Заднее неоновое кольцо -->
                     <circle cx="600" cy="360" r="245" fill="none" stroke="#d946ef" stroke-width="6" opacity="0.45"/>
                     <circle cx="600" cy="360" r="265" fill="none" stroke="#d8fa00" stroke-width="2" stroke-dasharray="30 16" opacity="0.55"/>
-                    <!-- Подиум -->
                     <g transform="translate(600, 625)">
                         <ellipse cx="0" cy="28" rx="310" ry="68" fill="#140b1f" stroke="#4c1d95" stroke-width="4"/>
                         <ellipse cx="0" cy="12" rx="265" ry="54" fill="#231138" stroke="#d946ef" stroke-width="6"/>
                         <ellipse cx="0" cy="6" rx="210" ry="40" fill="none" stroke="#d8fa00" stroke-width="3" stroke-dasharray="24 12"/>
-                        <ellipse cx="0" cy="4" rx="150" ry="28" fill="rgba(217,70,239,0.25)"/>
                     </g>
                 </svg>`;
             }
 
-            // === УНИКАЛЬНЫЕ ПОДИУМЫ ДЛЯ КАЖДОЙ ЛЕГЕНДАРКИ (S-РАНГ) ===
+            // === МАРИН КИТАГАВА: ПОДИУМ С КОСПЛЕЙ-ОБРАЗАМИ ИЗ АНИМЕ ВОКРУГ НЕЁ ===
+            if (id === 'marin') {
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgMarin" cx="50%" cy="42%" r="65%">
+                            <stop offset="0%" stop-color="#4a1035"/>
+                            <stop offset="58%" stop-color="#1d0818"/>
+                            <stop offset="100%" stop-color="#090408"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgMarin)"/>
+                    <!-- Неоновые вспышки фотостудии и сердечки -->
+                    <circle cx="600" cy="350" r="290" fill="none" stroke="#f472b6" stroke-width="3" stroke-dasharray="16 10" opacity="0.5"/>
+                    <circle cx="600" cy="350" r="335" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="8 14" opacity="0.45"/>
+
+                    <!-- КОСПЛЕЙ 1 (Сверху слева): СИДЗУКУ-ТАН (Готическая лолита-горничная) -->
+                    <g transform="translate(245, 225)">
+                        <rect x="-72" y="-92" width="144" height="184" rx="18" fill="rgba(24,14,34,0.88)" stroke="#a855f7" stroke-width="3"/>
+                        <!-- Готический чепчик и тёмно-фиолетовые волосы -->
+                        <path d="M-36,-10 Q-42,45 -30,65 L30,65 Q42,45 36,-10 Z" fill="#3b0764"/>
+                        <path d="M-28,-38 Q0,-56 28,-38" fill="none" stroke="#ffffff" stroke-width="7" stroke-dasharray="6 3"/>
+                        <circle cx="0" cy="-16" r="24" fill="#ffe8dc"/>
+                        <!-- Красные глаза Сидзуку -->
+                        <circle cx="-9" cy="-14" r="4" fill="#e11d48"/>
+                        <circle cx="9" cy="-14" r="4" fill="#e11d48"/>
+                        <!-- Чёрно-белое платье горничной с рюшами -->
+                        <polygon points="-24,12 24,12 36,68 -36,68" fill="#18181b" stroke="#ffffff" stroke-width="2"/>
+                        <polygon points="-10,12 10,12 14,55 -14,55" fill="#ffffff"/>
+                        <rect x="-58" y="72" width="116" height="16" rx="4" fill="#a855f7"/>
+                        <text x="0" y="84" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">SHIZUKU-TAN</text>
+                    </g>
+
+                    <!-- КОСПЛЕЙ 2 (Сверху справа): ЛИЗ-КЮН (Суккуб с рожками и крылышками) -->
+                    <g transform="translate(955, 225)">
+                        <rect x="-72" y="-92" width="144" height="184" rx="18" fill="rgba(38,10,20,0.88)" stroke="#f43f5e" stroke-width="3"/>
+                        <!-- Крылышки летучей мыши -->
+                        <path d="M-24,18 L-58,2 L-46,34 L-24,32 Z" fill="#18181b" stroke="#f43f5e" stroke-width="1.5"/>
+                        <path d="M24,18 L58,2 L46,34 L24,32 Z" fill="#18181b" stroke="#f43f5e" stroke-width="1.5"/>
+                        <!-- Рожки суккуба -->
+                        <polygon points="-16,-36 -24,-58 -6,-40" fill="#dc2626"/>
+                        <polygon points="16,-36 24,-58 6,-40" fill="#dc2626"/>
+                        <circle cx="0" cy="-16" r="24" fill="#ffe8dc"/>
+                        <path d="M-24,-18 Q0,-46 24,-18" fill="#1c1917"/>
+                        <circle cx="-9" cy="-14" r="4" fill="#f43f5e"/>
+                        <circle cx="9" cy="-14" r="4" fill="#f43f5e"/>
+                        <polygon points="-22,12 22,12 30,66 -30,66" fill="#be123c"/>
+                        <rect x="-58" y="72" width="116" height="16" rx="4" fill="#f43f5e"/>
+                        <text x="0" y="84" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">RIZU-KYUN</text>
+                    </g>
+
+                    <!-- КОСПЛЕЙ 3 (Снизу слева): ЧЁРНАЯ ЛОБЕЛИЯ (Серебристые волосы и синий костюм) -->
+                    <g transform="translate(215, 455)">
+                        <rect x="-72" y="-92" width="144" height="184" rx="18" fill="rgba(12,20,38,0.88)" stroke="#38bdf8" stroke-width="3"/>
+                        <path d="M-34,-20 Q-38,40 -26,65 L26,65 Q38,40 34,-20 Z" fill="#e2e8f0"/>
+                        <circle cx="0" cy="-16" r="24" fill="#ffe8dc"/>
+                        <path d="M-24,-18 Q0,-46 24,-18" fill="#f8fafc"/>
+                        <circle cx="-9" cy="-14" r="4" fill="#0284c7"/>
+                        <circle cx="9" cy="-14" r="4" fill="#0284c7"/>
+                        <polygon points="-22,12 22,12 28,66 -28,66" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="-58" y="72" width="116" height="16" rx="4" fill="#0284c7"/>
+                        <text x="0" y="84" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">BLACK LOBELIA</text>
+                    </g>
+
+                    <!-- КОСПЛЕЙ 4 (Снизу справа): ВЕРОНИКА (Смуглая кожа и платиновые хвостики) -->
+                    <g transform="translate(985, 455)">
+                        <rect x="-72" y="-92" width="144" height="184" rx="18" fill="rgba(36,24,12,0.88)" stroke="#facc15" stroke-width="3"/>
+                        <circle cx="-28" cy="-10" r="14" fill="#fef08a"/>
+                        <circle cx="28" cy="-10" r="14" fill="#fef08a"/>
+                        <circle cx="0" cy="-16" r="24" fill="#d99b72"/>
+                        <path d="M-24,-18 Q0,-46 24,-18" fill="#fef9c3"/>
+                        <circle cx="-9" cy="-14" r="4" fill="#22c55e"/>
+                        <circle cx="9" cy="-14" r="4" fill="#22c55e"/>
+                        <polygon points="-22,12 22,12 26,66 -26,66" fill="#dc2626" stroke="#facc15" stroke-width="2"/>
+                        <rect x="-58" y="72" width="116" height="16" rx="4" fill="#eab308"/>
+                        <text x="0" y="84" text-anchor="middle" fill="#000" font-size="10" font-weight="900">VERONICA</text>
+                    </g>
+
+                    <!-- Подиум Марин Китагавы -->
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#2b091e" stroke="#f472b6" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#4a1035" stroke="#facc15" stroke-width="6"/>
+                        <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#f9a8d4" stroke-width="3" stroke-dasharray="18 10"/>
+                        <ellipse cx="0" cy="4" rx="170" ry="30" fill="rgba(244,114,182,0.35)"/>
+                    </g>
+                </svg>`;
+            }
+
+            // === СТРИМЕР ПЯТЁРКА (5opka): ЧЁРНО-БЕЛЫЙ КОНТРАСТ АНГЕЛА/ДЕМОНА И МНОГО 42 В АУРЕ ===
+            if (id === 'pyaterka') {
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="splitBg42" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#070709"/>
+                            <stop offset="49.5%" stop-color="#141419"/>
+                            <stop offset="50.5%" stop-color="#27272e"/>
+                            <stop offset="100%" stop-color="#111115"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#splitBg42)"/>
+                    <!-- Центральный разлом Инь-Ян / Ангел-Демон -->
+                    <line x1="600" y1="0" x2="600" y2="630" stroke="#d8fa00" stroke-width="3" stroke-dasharray="18 12" opacity="0.5"/>
+                    <circle cx="600" cy="340" r="250" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.25"/>
+                    <circle cx="600" cy="340" r="285" fill="none" stroke="#d8fa00" stroke-width="3" stroke-dasharray="24 14" opacity="0.5"/>
+
+                    <!-- Гигантское фоновое 42 за спиной -->
+                    <text x="600" y="425" text-anchor="middle" fill="rgba(255,255,255,0.06)" font-size="310" font-weight="900" font-style="italic">42</text>
+
+                    <!-- Много чисел 42 в ауре по всему экрану -->
+                    <g font-weight="900" font-style="italic">
+                        <text x="230" y="180" fill="#d8fa00" font-size="48" opacity="0.85" transform="rotate(-14 230 180)">42</text>
+                        <text x="340" y="290" fill="#ffffff" font-size="36" opacity="0.7" transform="rotate(10 340 290)">42</text>
+                        <text x="190" y="420" fill="#ffb800" font-size="54" opacity="0.8" transform="rotate(-8 190 420)">42</text>
+                        <text x="360" y="510" fill="#d8fa00" font-size="32" opacity="0.75">42</text>
+                        <text x="275" y="110" fill="#94a3b8" font-size="28" opacity="0.6">42</text>
+
+                        <text x="930" y="175" fill="#d8fa00" font-size="52" opacity="0.85" transform="rotate(12 930 175)">42</text>
+                        <text x="845" y="295" fill="#ffffff" font-size="38" opacity="0.75" transform="rotate(-11 845 295)">42</text>
+                        <text x="975" y="415" fill="#ffb800" font-size="56" opacity="0.8" transform="rotate(9 975 415)">42</text>
+                        <text x="835" y="515" fill="#d8fa00" font-size="34" opacity="0.75">42</text>
+                        <text x="905" y="105" fill="#e2e8f0" font-size="28" opacity="0.6">42</text>
+                    </g>
+
+                    <!-- Чёрно-белый подиум Пятёрки с надписями 42 -->
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#09090b" stroke="#ffffff" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#18181f" stroke="#d8fa00" stroke-width="6"/>
+                        <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="20 12"/>
+                        <text x="-195" y="24" fill="#d8fa00" font-size="20" font-weight="900">42</text>
+                        <text x="170" y="24" fill="#d8fa00" font-size="20" font-weight="900">42</text>
+                    </g>
+                </svg>`;
+            }
+
             if (id === 'miyabi') {
-                // ХОСИМИ МИЯБИ: Ледяной священный подиум Секции 6, ворота Тории и синие духи-лисы
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -1216,43 +1461,25 @@ HTML_PAGE = r"""
                             <stop offset="55%" stop-color="#061729"/>
                             <stop offset="100%" stop-color="#030711"/>
                         </radialGradient>
-                        <linearGradient id="iceGrad" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#a5f3fc"/>
-                            <stop offset="50%" stop-color="#0284c7"/>
-                            <stop offset="100%" stop-color="#1e3a8a"/>
-                        </linearGradient>
                     </defs>
                     <rect width="1200" height="800" fill="url(#bgMiyabi)"/>
-                    <!-- Ледяные тории Секции 6 на фоне -->
                     <g opacity="0.38" stroke="#38bdf8" fill="none">
                         <path d="M330,150 Q600,190 870,150" stroke-width="18"/>
                         <line x1="370" y1="215" x2="830" y2="215" stroke-width="10"/>
                         <line x1="430" y1="165" x2="415" y2="620" stroke-width="14"/>
                         <line x1="770" y1="165" x2="785" y2="620" stroke-width="14"/>
-                        <circle cx="600" cy="350" r="230" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="14 8"/>
                     </g>
-                    <!-- Кристаллы льда по бокам -->
-                    <polygon points="270,630 310,470 355,630" fill="url(#iceGrad)" opacity="0.75"/>
-                    <polygon points="325,635 360,520 395,635" fill="#bae6fd" opacity="0.55"/>
-                    <polygon points="845,630 890,460 930,630" fill="url(#iceGrad)" opacity="0.75"/>
-                    <polygon points="805,635 840,515 875,635" fill="#bae6fd" opacity="0.55"/>
-                    <!-- Спектральные огни духа -->
-                    <circle cx="420" cy="310" r="24" fill="#38bdf8" opacity="0.35"/>
-                    <circle cx="420" cy="310" r="10" fill="#e0f2fe"/>
-                    <circle cx="785" cy="275" r="20" fill="#38bdf8" opacity="0.35"/>
-                    <circle cx="785" cy="275" r="8" fill="#e0f2fe"/>
-                    <!-- Уникальный ледяной подиум -->
+                    <polygon points="270,630 310,470 355,630" fill="#0284c7" opacity="0.75"/>
+                    <polygon points="845,630 890,460 930,630" fill="#0284c7" opacity="0.75"/>
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#05192d" stroke="#38bdf8" stroke-width="4"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#0c2d48" stroke="#7dd3fc" stroke-width="6"/>
                         <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#ffb800" stroke-width="2.5" stroke-dasharray="20 10"/>
-                        <ellipse cx="0" cy="4" rx="170" ry="30" fill="rgba(125,211,252,0.32)"/>
                     </g>
                 </svg>`;
             }
 
             if (id === 'ellen') {
-                // ЭЛЛЕН ДЖО: Ало-чёрный готический подиум Виктории с гигантским силуэтом акулы
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
                     <defs>
@@ -1263,68 +1490,42 @@ HTML_PAGE = r"""
                         </radialGradient>
                     </defs>
                     <rect width="1200" height="800" fill="url(#bgEllen)"/>
-                    <!-- Силуэт акульего плавника и викторианской розетки -->
                     <path d="M510,450 C520,220 630,130 710,115 C665,225 660,330 695,450 Z" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="2"/>
                     <circle cx="600" cy="355" r="245" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="10 8" opacity="0.45"/>
-                    <circle cx="600" cy="355" r="215" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.35"/>
-                    <!-- Алый бархатно-стальной подиум -->
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#1c060d" stroke="#fb7185" stroke-width="4"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#3b0716" stroke="#fda4af" stroke-width="6"/>
                         <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="16 12"/>
-                        <ellipse cx="0" cy="4" rx="170" ry="30" fill="rgba(244,63,94,0.35)"/>
                     </g>
                 </svg>`;
             }
 
             if (id === 'lycaon') {
-                // ФОН ЛИКАОН: Лунный циферблат Виктории и серебристо-ледяной подиум
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <radialGradient id="bgLycaon" cx="50%" cy="40%" r="65%">
-                            <stop offset="0%" stop-color="#1e293b"/>
-                            <stop offset="60%" stop-color="#090d16"/>
-                            <stop offset="100%" stop-color="#030508"/>
-                        </radialGradient>
-                    </defs>
-                    <rect width="1200" height="800" fill="url(#bgLycaon)"/>
+                    <rect width="1200" height="800" fill="#090d16"/>
                     <circle cx="600" cy="330" r="220" fill="rgba(226,232,240,0.08)" stroke="#94a3b8" stroke-width="4"/>
-                    <circle cx="600" cy="330" r="255" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 14"/>
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#1e293b" stroke="#e2e8f0" stroke-width="6"/>
-                        <ellipse cx="0" cy="8" rx="230" ry="42" fill="none" stroke="#38bdf8" stroke-width="3"/>
                     </g>
                 </svg>`;
             }
 
             if (id === 'grace' || id === 'koleda') {
-                // БЕЛОБОГ (Грейс / Коляда): Индустриальный подиум с катушками Теслы и строительной разметкой
                 const mainCol = id === 'grace' ? '#38bdf8' : '#f97316';
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <radialGradient id="bgBelobog" cx="50%" cy="42%" r="65%">
-                            <stop offset="0%" stop-color="#3b1d08"/>
-                            <stop offset="60%" stop-color="#120b07"/>
-                            <stop offset="100%" stop-color="#060505"/>
-                        </radialGradient>
-                    </defs>
-                    <rect width="1200" height="800" fill="url(#bgBelobog)"/>
-                    <polygon points="340,620 410,180 440,180 390,620" fill="#27272a" stroke="#facc15" stroke-width="2"/>
-                    <polygon points="860,620 790,180 760,180 810,620" fill="#27272a" stroke="#facc15" stroke-width="2"/>
+                    <rect width="1200" height="800" fill="#120b07"/>
                     <circle cx="600" cy="350" r="235" fill="none" stroke="${mainCol}" stroke-width="6" stroke-dasharray="40 15" opacity="0.55"/>
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#18181b" stroke="#facc15" stroke-width="5"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#27272a" stroke="${mainCol}" stroke-width="6"/>
-                        <ellipse cx="0" cy="6" rx="220" ry="42" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="22 14"/>
                     </g>
                 </svg>`;
             }
 
             if (id === 'rina') {
-                // АЛЕКСАНДРИНА: Призрачный викторианский подиум с электро-кольцами
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
                     <rect width="1200" height="800" fill="#0d081a"/>
@@ -1332,35 +1533,28 @@ HTML_PAGE = r"""
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#160d2b" stroke="#a855f7" stroke-width="4"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#241445" stroke="#e9d5ff" stroke-width="5"/>
-                        <ellipse cx="0" cy="6" rx="215" ry="40" fill="none" stroke="#38bdf8" stroke-width="3"/>
                     </g>
                 </svg>`;
             }
 
             if (id === 'soldier11' || id === 'nekomata') {
-                // СОЛДАТ 11 / НЭКОМАТА: Тактический огненный или неоновый уличный подиум
                 const c1 = id === 'soldier11' ? '#ff6600' : '#f43f5e';
                 const c2 = id === 'soldier11' ? '#facc15' : '#d8fa00';
                 return `
                 <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
                     <rect width="1200" height="800" fill="#120907"/>
-                    <polygon points="260,0 940,0 780,630 420,630" fill="rgba(255,102,0,0.08)"/>
                     <circle cx="600" cy="350" r="240" fill="none" stroke="${c1}" stroke-width="6" opacity="0.5"/>
-                    <circle cx="600" cy="350" r="205" fill="none" stroke="${c2}" stroke-width="3" stroke-dasharray="25 12" opacity="0.65"/>
                     <g transform="translate(600, 628)">
                         <ellipse cx="0" cy="34" rx="345" ry="74" fill="#1c110d" stroke="${c1}" stroke-width="5"/>
                         <ellipse cx="0" cy="14" rx="295" ry="60" fill="#291711" stroke="${c2}" stroke-width="5"/>
-                        <ellipse cx="0" cy="6" rx="210" ry="40" fill="rgba(255,184,0,0.22)"/>
                     </g>
                 </svg>`;
             }
 
-            // S-ранг Амплификатор: Золотой резонансный пьедестал
             return `
             <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
                 <rect width="1200" height="800" fill="#140f05"/>
                 <circle cx="600" cy="340" r="240" fill="rgba(255,184,0,0.12)" stroke="#ffb800" stroke-width="5"/>
-                <circle cx="600" cy="340" r="275" fill="none" stroke="#d8fa00" stroke-width="2" stroke-dasharray="18 14"/>
                 <g transform="translate(600, 628)">
                     <ellipse cx="0" cy="34" rx="345" ry="74" fill="#211807" stroke="#ffb800" stroke-width="5"/>
                     <ellipse cx="0" cy="14" rx="295" ry="60" fill="#332409" stroke="#fde047" stroke-width="6"/>
@@ -1369,12 +1563,12 @@ HTML_PAGE = r"""
         }
 
         /* =====================================================================
-           МОДЕЛЬКИ ПЕРСОНАЖЕЙ И АМПЛИФИКАТОРОВ (МАКСИМАЛЬНО БЛИЗКИЕ К ИГРОВЫМ)
+           МОДЕЛЬКИ ПЕРСОНАЖЕЙ (ВКЛЮЧАЯ МАРИН КИТАГАВУ И ПЯТЁРКУ С АУРОЙ 42)
            ===================================================================== */
         function buildCharacterSVG(item) {
             const id = item.model_id;
 
-            // Амплификаторы (W-Engines)
+            // Амплификаторы
             if (id.startsWith('wengine')) {
                 const col = id === 'wengine_s' ? '#ffb800' : (id === 'wengine_a' ? '#d946ef' : '#38bdf8');
                 const core = id === 'wengine_s' ? '#fef08a' : (id === 'wengine_a' ? '#f5d0fe' : '#bae6fd');
@@ -1400,95 +1594,233 @@ HTML_PAGE = r"""
                 </svg>`;
             }
 
-            // Профили внешности всех 18 персонажей ZZZ
+            // === УНИКАЛЬНАЯ МОДЕЛЬКА: СТРИМЕР ПЯТЁРКА (5opka) ПО ФОТО 2 + АУРА 42 ===
+            if (id === 'pyaterka') {
+                return `
+                <svg viewBox="0 0 320 360">
+                    <!-- Тень на подиуме -->
+                    <ellipse cx="160" cy="336" rx="82" ry="14" fill="rgba(0,0,0,0.75)"/>
+
+                    <!-- Аура из чисел 42 вокруг стримера -->
+                    <g font-weight="900" font-style="italic" fill="#d8fa00">
+                        <text x="34" y="75" font-size="24" transform="rotate(-15 34 75)">42</text>
+                        <text x="260" y="72" font-size="24" transform="rotate(15 260 72)">42</text>
+                        <text x="18" y="215" font-size="22" fill="#ffffff">42</text>
+                        <text x="276" y="215" font-size="22" fill="#ffffff">42</text>
+                        <text x="48" y="295" font-size="20" fill="#ffb800">42</text>
+                        <text x="248" y="295" font-size="20" fill="#ffb800">42</text>
+                    </g>
+
+                    <!-- Чёрное крыло демона слева (сторона зрителя слева) -->
+                    <path d="M135,142 Q65,65 44,125 Q68,145 52,175 Q78,185 68,225 Q102,210 135,205 Z"
+                          fill="#09090b" stroke="#3f3f46" stroke-width="2.5"/>
+                    <!-- Белое крыло ангела справа (сторона зрителя справа) -->
+                    <path d="M185,142 Q255,65 276,125 Q252,145 268,175 Q242,185 252,225 Q218,210 185,205 Z"
+                          fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+
+                    <!-- Брюки: левая штанина чёрная, правая белая -->
+                    <rect x="134" y="220" width="24" height="106" rx="4" fill="#09090b"/>
+                    <rect x="162" y="220" width="24" height="106" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                    <!-- Обувь -->
+                    <rect x="130" y="314" width="28" height="20" rx="5" fill="#18181b"/>
+                    <rect x="162" y="314" width="28" height="20" rx="5" fill="#e2e8f0"/>
+
+                    <!-- Разделённый пиджак и жилет (чёрный слева / белый справа) -->
+                    <polygon points="126,138 160,138 160,224 128,224" fill="#09090b"/>
+                    <polygon points="160,138 194,138 192,224 160,224" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                    <!-- Контрастные лацканы (белый на чёрном, чёрный на белом) -->
+                    <polygon points="144,138 160,138 160,192 148,178" fill="#ffffff"/>
+                    <polygon points="160,138 176,138 172,178 160,192" fill="#09090b"/>
+                    <!-- Пуговицы -->
+                    <circle cx="160" cy="166" r="2.2" fill="#71717a"/>
+                    <circle cx="160" cy="184" r="2.2" fill="#71717a"/>
+                    <circle cx="160" cy="202" r="2.2" fill="#71717a"/>
+
+                    <!-- Шипованный наплечник и цепи на левом плече -->
+                    <polygon points="116,136 142,126 146,154 114,158" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+                    <path d="M122,156 Q116,195 130,225" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M132,155 Q128,200 142,232" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+
+                    <!-- Белая бахрома на правом плече -->
+                    <path d="M186,142 L192,195 M192,144 L200,190" stroke="#e2e8f0" stroke-width="2.5"/>
+
+                    <!-- Широко расправленные руки (как на фото) -->
+                    <path d="M126,144 L44,136 L44,152 L126,162 Z" fill="#09090b"/>
+                    <circle cx="38" cy="144" r="9" fill="#09090b" stroke="#52525b" stroke-width="1.5"/>
+
+                    <path d="M194,144 L276,136 L276,152 L194,162 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                    <circle cx="282" cy="144" r="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+                    <!-- Шея и голова -->
+                    <rect x="151" y="122" width="18" height="18" fill="#f5d0c5"/>
+                    <ellipse cx="160" cy="96" rx="31" ry="35" fill="#f5d0c5"/>
+
+                    <!-- Разделённая причёска: чёрная половина слева, бритая со светлыми шипами справа -->
+                    <path d="M129,94 Q130,60 160,60 L160,82 Q144,78 129,94 Z" fill="#09090b"/>
+                    <!-- Металлические шипы/венок на висках -->
+                    <polygon points="128,84 114,72 132,74" fill="#64748b" stroke="#e2e8f0" stroke-width="1"/>
+                    <polygon points="192,84 206,72 188,74" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+
+                    <!-- Выразительные глаза и фирменная ухмылка -->
+                    <path d="M141,92 L154,96" stroke="#09090b" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M179,92 L166,96" stroke="#09090b" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="147" cy="99" r="3.5" fill="#1e293b"/>
+                    <circle cx="173" cy="99" r="3.5" fill="#1e293b"/>
+                    <path d="M147,114 Q160,122 173,113" fill="none" stroke="#7f1d1d" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+
+            // === УНИКАЛЬНАЯ МОДЕЛЬКА: МАРИН КИТАГАВА ===
+            if (id === 'marin') {
+                return `
+                <svg viewBox="0 0 300 360">
+                    <defs>
+                        <linearGradient id="marinHair" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="68%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ec4899"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="150" cy="336" rx="74" ry="14" fill="rgba(0,0,0,0.65)"/>
+
+                    <!-- Длинные светлые волосы с розовыми кончиками -->
+                    <path d="M104,92 Q86,195 96,282 L204,282 Q214,195 196,92 Z" fill="url(#marinHair)"/>
+
+                    <!-- Ноги, гольфы и лоферы -->
+                    <rect x="128" y="242" width="15" height="74" rx="6" fill="#ffe6d5"/>
+                    <rect x="157" y="242" width="15" height="74" rx="6" fill="#ffe6d5"/>
+                    <rect x="126" y="280" width="19" height="40" rx="4" fill="#ffffff"/>
+                    <rect x="155" y="280" width="19" height="40" rx="4" fill="#ffffff"/>
+                    <rect x="124" y="316" width="22" height="18" rx="5" fill="#78350f"/>
+                    <rect x="154" y="316" width="22" height="18" rx="5" fill="#78350f"/>
+
+                    <!-- Синяя клетчатая юбка -->
+                    <polygon points="118,208 182,208 194,252 106,252" fill="#1d4ed8"/>
+                    <line x1="134" y1="208" x2="128" y2="252" stroke="#38bdf8" stroke-width="2"/>
+                    <line x1="150" y1="208" x2="150" y2="252" stroke="#38bdf8" stroke-width="2"/>
+                    <line x1="166" y1="208" x2="172" y2="252" stroke="#38bdf8" stroke-width="2"/>
+                    <line x1="112" y1="232" x2="188" y2="232" stroke="#93c5fd" stroke-width="2"/>
+
+                    <!-- Белая школьная блузка и красный галстук -->
+                    <polygon points="122,140 178,140 183,210 117,210" fill="#ffffff"/>
+                    <polygon points="145,144 155,144 158,186 150,196 142,186" fill="#e11d48"/>
+
+                    <!-- Руки + розовый смартфон гяру -->
+                    <path d="M122,144 L96,200 L110,208 L128,160 Z" fill="#ffe6d5"/>
+                    <path d="M178,144 L204,194 L190,202 L172,160 Z" fill="#ffe6d5"/>
+                    <rect x="192" y="176" width="16" height="26" rx="4" fill="#f472b6" stroke="#ffffff" stroke-width="1.5"/>
+
+                    <!-- Чокер на шее и голова -->
+                    <rect x="142" y="128" width="16" height="16" fill="#ffe6d5"/>
+                    <rect x="141" y="132" width="18" height="4" fill="#18181b"/>
+                    <circle cx="150" cy="134" r="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.2"/>
+
+                    <circle cx="150" cy="102" r="35" fill="#ffe6d5"/>
+                    <!-- Серьги-колечки -->
+                    <circle cx="113" cy="112" r="5" fill="none" stroke="#facc15" stroke-width="2"/>
+                    <circle cx="187" cy="112" r="5" fill="none" stroke="#facc15" stroke-width="2"/>
+
+                    <!-- Яркие глаза и улыбка Марин -->
+                    <ellipse cx="136" cy="104" rx="5.5" ry="6.5" fill="#e11d48"/>
+                    <ellipse cx="164" cy="104" rx="5.5" ry="6.5" fill="#e11d48"/>
+                    <circle cx="134" cy="101" r="2.2" fill="#ffffff"/>
+                    <circle cx="162" cy="101" r="2.2" fill="#ffffff"/>
+                    <path d="M142,118 Q150,126 158,118" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
+
+                    <!-- Чёлка -->
+                    <path d="M113,100 Q116,58 150,58 Q184,58 187,100 Q174,80 162,95 Q150,76 138,95 Q126,80 113,100 Z" fill="#fef08a"/>
+                </svg>`;
+            }
+
+            // Остальные 18 персонажей ZZZ
             const chars = {
                 miyabi: {
-                    skin: '#ffe8dc', hair: '#111625', hairAccent: '#1e293b', eye: '#e11d48',
+                    skin: '#ffe8dc', hair: '#111625', eye: '#e11d48',
                     coat: '#132a3a', inner: '#f8fafc', tie: '#dc2626', skirt: '#0f172a', boots: '#090d16',
                     ears: 'fox', tail: 'none', headwear: 'hairpin_red', weapon: 'katana_frost', aura: '#38bdf8'
                 },
                 ellen: {
-                    skin: '#ffece2', hair: '#121217', hairAccent: '#e11d48', eye: '#f43f5e',
+                    skin: '#ffece2', hair: '#121217', eye: '#f43f5e',
                     coat: '#18181f', inner: '#ffffff', tie: '#e11d48', skirt: '#111116', boots: '#09090c',
                     ears: 'none', tail: 'shark', headwear: 'maid_frill', weapon: 'shark_shears', aura: '#fb7185'
                 },
                 lycaon: {
-                    skin: '#f8fafc', hair: '#e2e8f0', hairAccent: '#94a3b8', eye: '#dc2626',
+                    skin: '#f8fafc', hair: '#e2e8f0', eye: '#dc2626',
                     coat: '#1e293b', inner: '#f8fafc', tie: '#38bdf8', skirt: '#0f172a', boots: '#38bdf8',
                     ears: 'wolf', tail: 'wolf_white', headwear: 'eyepatch_right', weapon: 'claws_ice', aura: '#7dd3fc'
                 },
                 grace: {
-                    skin: '#ffd9c2', hair: '#5c3a21', hairAccent: '#78350f', eye: '#38bdf8',
+                    skin: '#ffd9c2', hair: '#5c3a21', eye: '#38bdf8',
                     coat: '#ea580c', inner: '#f8fafc', tie: '#facc15', skirt: '#1e293b', boots: '#27272a',
                     ears: 'none', tail: 'none', headwear: 'goggles', weapon: 'nailgun', aura: '#38bdf8'
                 },
                 rina: {
-                    skin: '#fff1eb', hair: '#e2e8f0', hairAccent: '#cbd5e1', eye: '#a855f7',
+                    skin: '#fff1eb', hair: '#e2e8f0', eye: '#a855f7',
                     coat: '#18181b', inner: '#ffffff', tie: '#7e22ce', skirt: '#111115', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'maid_frill', weapon: 'ghost_dolls', aura: '#c084fc'
                 },
                 koleda: {
-                    skin: '#ffe4d4', hair: '#dc2626', hairAccent: '#f97316', eye: '#f59e0b',
+                    skin: '#ffe4d4', hair: '#dc2626', eye: '#f59e0b',
                     coat: '#f97316', inner: '#18181b', tie: '#facc15', skirt: '#18181b', boots: '#27272a',
                     ears: 'none', tail: 'none', headwear: 'eyepatch_left', weapon: 'warhammer', aura: '#fb923c'
                 },
                 soldier11: {
-                    skin: '#ffe5d4', hair: '#fef08a', hairAccent: '#facc15', eye: '#f97316',
+                    skin: '#ffe5d4', hair: '#fef08a', eye: '#f97316',
                     coat: '#27272a', inner: '#ea580c', tie: '#facc15', skirt: '#18181b', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'tactical_visor', weapon: 'flame_blade', aura: '#ff6600'
                 },
                 nekomata: {
-                    skin: '#f5cbb7', hair: '#1c1917', hairAccent: '#dc2626', eye: '#22c55e',
+                    skin: '#f5cbb7', hair: '#1c1917', eye: '#22c55e',
                     coat: '#dc2626', inner: '#ffffff', tie: '#18181b', skirt: '#18181b', boots: '#dc2626',
                     ears: 'cat_black', tail: 'cat_twin', headwear: 'hairpin_red', weapon: 'twin_daggers', aura: '#f43f5e'
                 },
                 soukaku: {
-                    skin: '#bae6fd', hair: '#f8fafc', hairAccent: '#e0f2fe', eye: '#f43f5e',
+                    skin: '#bae6fd', hair: '#f8fafc', eye: '#f43f5e',
                     coat: '#132a3a', inner: '#ffffff', tie: '#38bdf8', skirt: '#0f172a', boots: '#090d16',
                     ears: 'oni_horns', tail: 'none', headwear: 'none', weapon: 'oni_banner', aura: '#38bdf8'
                 },
                 piper: {
-                    skin: '#ffe6d5', hair: '#fde047', hairAccent: '#facc15', eye: '#ef4444',
+                    skin: '#ffe6d5', hair: '#fde047', eye: '#ef4444',
                     coat: '#18181b', inner: '#dc2626', tie: '#facc15', skirt: '#27272a', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'red_cap', weapon: 'rotary_axe', aura: '#f97316'
                 },
                 anton: {
-                    skin: '#f1c2a5', hair: '#18181b', hairAccent: '#dc2626', eye: '#ef4444',
+                    skin: '#f1c2a5', hair: '#18181b', eye: '#ef4444',
                     coat: '#ea580c', inner: '#f1c2a5', tie: '#facc15', skirt: '#1e293b', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'red_band', weapon: 'pile_drill', aura: '#38bdf8'
                 },
                 ben: {
-                    skin: '#78350f', hair: '#92400e', hairAccent: '#b45309', eye: '#f59e0b',
+                    skin: '#78350f', hair: '#92400e', eye: '#f59e0b',
                     coat: '#ea580c', inner: '#facc15', tie: '#18181b', skirt: '#27272a', boots: '#18181b',
                     ears: 'bear', tail: 'none', headwear: 'eyepatch_right', weapon: 'pillar', aura: '#f97316'
                 },
                 anby: {
-                    skin: '#ffe8dc', hair: '#f1f5f9', hairAccent: '#cbd5e1', eye: '#22c55e',
+                    skin: '#ffe8dc', hair: '#f1f5f9', eye: '#22c55e',
                     coat: '#18181b', inner: '#ffffff', tie: '#84cc16', skirt: '#1e293b', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'headphones', weapon: 'electro_katana', aura: '#84cc16'
                 },
                 billy: {
-                    skin: '#d4d4d8', hair: '#f8fafc', hairAccent: '#e2e8f0', eye: '#ef4444',
+                    skin: '#d4d4d8', hair: '#f8fafc', eye: '#ef4444',
                     coat: '#dc2626', inner: '#18181b', tie: '#ffffff', skirt: '#18181b', boots: '#dc2626',
                     ears: 'none', tail: 'none', headwear: 'cyborg_mask', weapon: 'dual_guns', aura: '#ef4444'
                 },
                 nicole: {
-                    skin: '#ffe5d6', hair: '#f472b6', hairAccent: '#ec4899', eye: '#22c55e',
+                    skin: '#ffe5d6', hair: '#f472b6', eye: '#22c55e',
                     coat: '#18181b', inner: '#f472b6', tie: '#facc15', skirt: '#18181b', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'beret', weapon: 'briefcase_cannon', aura: '#e879f9'
                 },
                 corin: {
-                    skin: '#ffece2', hair: '#65a30d', hairAccent: '#4d7c0f', eye: '#84cc16',
+                    skin: '#ffece2', hair: '#65a30d', eye: '#84cc16',
                     coat: '#18181b', inner: '#ffffff', tie: '#65a30d', skirt: '#111115', boots: '#18181b',
                     ears: 'none', tail: 'none', headwear: 'maid_frill', weapon: 'buzzsaw', aura: '#a3e635'
                 },
                 lucy: {
-                    skin: '#ffe6d6', hair: '#fef08a', hairAccent: '#facc15', eye: '#ef4444',
+                    skin: '#ffe6d6', hair: '#fef08a', eye: '#ef4444',
                     coat: '#18181b', inner: '#dc2626', tie: '#facc15', skirt: '#18181b', boots: '#dc2626',
                     ears: 'none', tail: 'none', headwear: 'biker_helmet', weapon: 'spiked_bat', aura: '#f97316'
                 },
                 seth: {
-                    skin: '#ffe6d6', hair: '#e2e8f0', hairAccent: '#cbd5e1', eye: '#38bdf8',
+                    skin: '#ffe6d6', hair: '#e2e8f0', eye: '#38bdf8',
                     coat: '#1e3a8a', inner: '#f8fafc', tie: '#facc15', skirt: '#0f172a', boots: '#1e293b',
                     ears: 'cat_white', tail: 'cat_fluffy', headwear: 'none', weapon: 'electro_shield', aura: '#38bdf8'
                 }
@@ -1496,7 +1828,6 @@ HTML_PAGE = r"""
 
             const c = chars[id] || chars.miyabi;
 
-            // Задние элементы (хвосты, оружие)
             let backSvg = '';
             if (c.tail === 'shark') {
                 backSvg += `<path d="M165,245 Q245,250 265,185 Q240,225 225,235 Q255,255 245,285 Q215,260 165,255 Z" fill="#1e293b" stroke="#fb7185" stroke-width="3"/>`;
@@ -1508,7 +1839,6 @@ HTML_PAGE = r"""
                     <path d="M160,250 Q240,255 255,205" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>`;
             }
 
-            // Оружие
             let weaponSvg = '';
             if (c.weapon === 'katana_frost' || c.weapon === 'electro_katana') {
                 weaponSvg = `
@@ -1544,7 +1874,6 @@ HTML_PAGE = r"""
                 weaponSvg = `<polygon points="190,195 250,215 190,235" fill="#dc2626" stroke="#facc15" stroke-width="3"/>`;
             }
 
-            // Уши / рога
             let earsSvg = '';
             if (c.ears === 'fox') {
                 earsSvg = `
@@ -1565,7 +1894,6 @@ HTML_PAGE = r"""
                     <circle cx="186" cy="68" r="14" fill="${c.skin}"/>`;
             }
 
-            // Аксессуары на голове
             let headAccSvg = '';
             if (c.headwear === 'maid_frill') {
                 headAccSvg = `<path d="M112,72 Q150,52 188,72" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="8 4"/>`;
@@ -1588,45 +1916,29 @@ HTML_PAGE = r"""
 
             return `
             <svg viewBox="0 0 300 360">
-                <!-- Тень на подиуме -->
                 <ellipse cx="150" cy="336" rx="74" ry="14" fill="rgba(0,0,0,0.65)"/>
-                <!-- Задние волосы / плащ -->
                 <path d="M106,95 Q92,205 104,275 L196,275 Q208,205 194,95 Z" fill="${c.hair}"/>
                 ${backSvg}
-
-                <!-- Ноги и обувь -->
                 <rect x="128" y="245" width="16" height="72" rx="6" fill="${c.skin}"/>
                 <rect x="156" y="245" width="16" height="72" rx="6" fill="${c.skin}"/>
                 <rect x="124" y="292" width="22" height="42" rx="6" fill="${c.boots}"/>
                 <rect x="154" y="292" width="22" height="42" rx="6" fill="${c.boots}"/>
-
-                <!-- Юбка / Шорты -->
                 <polygon points="120,210 180,210 192,256 108,256" fill="${c.skirt}"/>
-
-                <!-- Торс / Костюм -->
-                <polygon points="122,142 178,142 184,214 116,214" fill="${c.coat}" rx="10"/>
+                <polygon points="122,142 178,142 184,214 116,214" fill="${c.coat}"/>
                 <polygon points="138,142 162,142 156,195 144,195" fill="${c.inner}"/>
                 <polygon points="147,148 153,148 155,186 150,194 145,186" fill="${c.tie}"/>
-
-                <!-- Руки -->
                 <path d="M122,146 L98,205 L112,212 L128,162 Z" fill="${c.coat}"/>
                 <path d="M178,146 L202,205 L188,212 L172,162 Z" fill="${c.coat}"/>
                 <circle cx="104" cy="210" r="7" fill="${c.skin}"/>
                 <circle cx="196" cy="210" r="7" fill="${c.skin}"/>
-
-                <!-- Шея и голова -->
                 <rect x="142" y="128" width="16" height="18" fill="${c.skin}"/>
                 ${earsSvg}
                 <circle cx="150" cy="102" r="36" fill="${c.skin}"/>
-
-                <!-- Глаза -->
                 <ellipse cx="136" cy="105" rx="5.5" ry="6.5" fill="${c.eye}"/>
                 <ellipse cx="164" cy="105" rx="5.5" ry="6.5" fill="${c.eye}"/>
                 <circle cx="134" cy="102" r="2" fill="#ffffff"/>
                 <circle cx="162" cy="102" r="2" fill="#ffffff"/>
                 <path d="M144,120 Q150,124 156,120" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
-
-                <!-- Чёлка -->
                 <path d="M112,102 Q114,58 150,58 Q186,58 188,102 Q174,82 162,96 Q150,78 138,96 Q126,82 112,102 Z" fill="${c.hair}"/>
                 ${headAccSvg}
                 ${weaponSvg}
@@ -1663,6 +1975,11 @@ HTML_PAGE = r"""
             const b = appState.banners[currentBanner];
             const pInfo = appState.pity[b.kind];
 
+            // Обновляем тематический фон и крупную модельку на баннере
+            document.getElementById('banner-stage').style.borderColor = b.accent;
+            document.getElementById('banner-themed-bg').innerHTML = buildBannerBackgroundSVG(b.id);
+            document.getElementById('banner-hero-art').innerHTML = buildCharacterSVG(b.featured_s);
+
             document.getElementById('b-sub').textContent = b.subtitle;
             document.getElementById('b-title').textContent = b.title;
             document.getElementById('b-title').style.color = b.accent;
@@ -1678,13 +1995,12 @@ HTML_PAGE = r"""
                 gBadge.className = 'guarantee-badge g-off';
             }
 
-            document.getElementById('banner-model-preview').innerHTML = buildCharacterSVG(b.featured_s);
             document.getElementById('h-tag').textContent = b.featured_s.tag;
             document.getElementById('h-name').textContent = b.featured_s.name;
             document.getElementById('h-attr').textContent = `${b.featured_s.type} • ${b.featured_s.attr}`;
 
-            const aNames = b.featured_a.map(x => `${x.name} (${x.attr})`).join('<br>');
-            document.getElementById('a-rateup').innerHTML = `<b>ПОВЫШЕННЫЙ ШАНС A:</b>${aNames}`;
+            const aNames = b.featured_a.map(x => `${x.name} (${x.attr})`).join(' • ');
+            document.getElementById('a-rateup').innerHTML = `<b>ПОВЫШЕННЫЙ ШАНС A:</b> ${aNames}`;
         }
 
         async function loadState() {
@@ -1868,17 +2184,14 @@ HTML_PAGE = r"""
             document.getElementById('slot-counter').textContent =
                 `СИГНАЛ ${showcaseIndex + 1} / ${currentResults.length}`;
 
-            // Уникальный подиум на весь фон
             document.getElementById('stage-backdrop').innerHTML = buildPodiumSVG(item);
 
-            // Перезапуск анимации появления модельки
             const wrapper = document.getElementById('model-wrapper');
             wrapper.style.animation = 'none';
             wrapper.offsetHeight;
             wrapper.style.animation = '';
             wrapper.innerHTML = buildCharacterSVG(item);
 
-            // Нижний HUD с названием и редкостью
             const badgeTag = item.is_new
                 ? `<span class="tag-pill" style="background:#d8fa00; color:#000;">NEW</span>`
                 : (item.mindscape !== null

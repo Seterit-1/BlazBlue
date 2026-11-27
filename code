@@ -16,6 +16,7 @@ BANNERS = {
         "soft_pity": 74,
         "base_s": 0.006,
         "featured_s": {
+            "model_id": "miyabi",
             "name": "Хосими Мияби",
             "rank": "S",
             "type": "Агент",
@@ -23,31 +24,8 @@ BANNERS = {
             "tag": "ГЛАВА СЕКЦИИ 6",
         },
         "featured_a": [
-            {"name": "Сокаку", "rank": "A", "type": "Агент", "attr": "Лёд • Поддержка"},
-            {"name": "Пайпер Уил", "rank": "A", "type": "Агент", "attr": "Физ. • Аномалия"},
-        ],
-    },
-    "wengine_miyabi": {
-        "id": "wengine_miyabi",
-        "kind": "wengine",
-        "tab": "Амплификатор // S",
-        "title": "ХРАМ СНЕЖНОЙ ВЬЮГИ",
-        "subtitle": "КАНАЛ АМПЛИФИКАТОРОВ // СПЕЦВЫПУСК",
-        "accent": "#fbbf24",
-        "rate_label": "75 / 25",
-        "hard_pity": 80,
-        "soft_pity": 65,
-        "base_s": 0.01,
-        "featured_s": {
-            "name": "Храм снежной вьюги",
-            "rank": "S",
-            "type": "Амплификатор",
-            "attr": "Аномалия • Сигнатурный",
-            "tag": "СИГНАТУРА МИЯБИ",
-        },
-        "featured_a": [
-            {"name": "Регулятор", "rank": "A", "type": "Амплификатор", "attr": "Нападение"},
-            {"name": "Звезда сцены", "rank": "A", "type": "Амплификатор", "attr": "Поддержка"},
+            {"model_id": "soukaku", "name": "Сокаку", "rank": "A", "type": "Агент", "attr": "Лёд • Поддержка"},
+            {"model_id": "piper", "name": "Пайпер Уил", "rank": "A", "type": "Агент", "attr": "Физ. • Аномалия"},
         ],
     },
     "char_ellen": {
@@ -62,6 +40,7 @@ BANNERS = {
         "soft_pity": 74,
         "base_s": 0.006,
         "featured_s": {
+            "model_id": "ellen",
             "name": "Эллен Джо",
             "rank": "S",
             "type": "Агент",
@@ -69,49 +48,73 @@ BANNERS = {
             "tag": "АГЕНТСТВО «ВИКТОРИЯ»",
         },
         "featured_a": [
-            {"name": "Антон Иванов", "rank": "A", "type": "Агент", "attr": "Электро • Нападение"},
-            {"name": "Бен Биггер", "rank": "A", "type": "Агент", "attr": "Огонь • Оборона"},
+            {"model_id": "anton", "name": "Антон Иванов", "rank": "A", "type": "Агент", "attr": "Электро • Нападение"},
+            {"model_id": "ben", "name": "Бен Биггер", "rank": "A", "type": "Агент", "attr": "Огонь • Оборона"},
+        ],
+    },
+    "wengine_miyabi": {
+        "id": "wengine_miyabi",
+        "kind": "wengine",
+        "tab": "Амплификатор // S",
+        "title": "ХРАМ СНЕЖНОЙ ВЬЮГИ",
+        "subtitle": "КАНАЛ АМПЛИФИКАТОРОВ // СПЕЦВЫПУСК",
+        "accent": "#fbbf24",
+        "rate_label": "75 / 25",
+        "hard_pity": 80,
+        "soft_pity": 65,
+        "base_s": 0.01,
+        "featured_s": {
+            "model_id": "wengine_s",
+            "name": "Храм снежной вьюги",
+            "rank": "S",
+            "type": "Амплификатор",
+            "attr": "Аномалия • Сигнатурный",
+            "tag": "СИГНАТУРА МИЯБИ",
+        },
+        "featured_a": [
+            {"model_id": "wengine_a", "name": "Регулятор", "rank": "A", "type": "Амплификатор", "attr": "Нападение"},
+            {"model_id": "wengine_a", "name": "Звезда сцены", "rank": "A", "type": "Амплификатор", "attr": "Поддержка"},
         ],
     },
 }
 
 STANDARD_S_AGENTS = [
-    {"name": "Фон Ликаон", "rank": "S", "type": "Агент", "attr": "Лёд • Устрашение"},
-    {"name": "Грейс Ховард", "rank": "S", "type": "Агент", "attr": "Электро • Аномалия"},
-    {"name": "Александрина", "rank": "S", "type": "Агент", "attr": "Электро • Поддержка"},
-    {"name": "Коляда Белобог", "rank": "S", "type": "Агент", "attr": "Огонь • Устрашение"},
-    {"name": "Солдат 11", "rank": "S", "type": "Агент", "attr": "Огонь • Нападение"},
-    {"name": "Нэкомата", "rank": "S", "type": "Агент", "attr": "Физ. • Нападение"},
+    {"model_id": "lycaon", "name": "Фон Ликаон", "rank": "S", "type": "Агент", "attr": "Лёд • Устрашение"},
+    {"model_id": "grace", "name": "Грейс Ховард", "rank": "S", "type": "Агент", "attr": "Электро • Аномалия"},
+    {"model_id": "rina", "name": "Александрина", "rank": "S", "type": "Агент", "attr": "Электро • Поддержка"},
+    {"model_id": "koleda", "name": "Коляда Белобог", "rank": "S", "type": "Агент", "attr": "Огонь • Устрашение"},
+    {"model_id": "soldier11", "name": "Солдат 11", "rank": "S", "type": "Агент", "attr": "Огонь • Нападение"},
+    {"model_id": "nekomata", "name": "Нэкомата", "rank": "S", "type": "Агент", "attr": "Физ. • Нападение"},
 ]
 
 STANDARD_S_ENGINES = [
-    {"name": "Сдержанность", "rank": "S", "type": "Амплификатор", "attr": "Устрашение"},
-    {"name": "Встроенный компилятор", "rank": "S", "type": "Амплификатор", "attr": "Аномалия"},
-    {"name": "Колыбель плача", "rank": "S", "type": "Амплификатор", "attr": "Поддержка"},
-    {"name": "Шестерни адского пламени", "rank": "S", "type": "Амплификатор", "attr": "Устрашение"},
-    {"name": "Сера", "rank": "S", "type": "Амплификатор", "attr": "Нападение"},
-    {"name": "Стальная лапа", "rank": "S", "type": "Амплификатор", "attr": "Нападение"},
+    {"model_id": "wengine_s", "name": "Сдержанность", "rank": "S", "type": "Амплификатор", "attr": "Устрашение"},
+    {"model_id": "wengine_s", "name": "Встроенный компилятор", "rank": "S", "type": "Амплификатор", "attr": "Аномалия"},
+    {"model_id": "wengine_s", "name": "Колыбель плача", "rank": "S", "type": "Амплификатор", "attr": "Поддержка"},
+    {"model_id": "wengine_s", "name": "Шестерни адского пламени", "rank": "S", "type": "Амплификатор", "attr": "Устрашение"},
+    {"model_id": "wengine_s", "name": "Сера", "rank": "S", "type": "Амплификатор", "attr": "Нападение"},
+    {"model_id": "wengine_s", "name": "Стальная лапа", "rank": "S", "type": "Амплификатор", "attr": "Нападение"},
 ]
 
 STANDARD_A = [
-    {"name": "Энби Демара", "rank": "A", "type": "Агент", "attr": "Электро • Устрашение"},
-    {"name": "Билли Кид", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
-    {"name": "Николь Демара", "rank": "A", "type": "Агент", "attr": "Эфир • Поддержка"},
-    {"name": "Корин Уикс", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
-    {"name": "Люси", "rank": "A", "type": "Агент", "attr": "Огонь • Поддержка"},
-    {"name": "Сет Лоуэлл", "rank": "A", "type": "Агент", "attr": "Электро • Оборона"},
-    {"name": "Пароварка", "rank": "A", "type": "Амплификатор", "attr": "Устрашение"},
-    {"name": "Драгоценная окаменелость", "rank": "A", "type": "Амплификатор", "attr": "Устрашение"},
+    {"model_id": "anby", "name": "Энби Демара", "rank": "A", "type": "Агент", "attr": "Электро • Устрашение"},
+    {"model_id": "billy", "name": "Билли Кид", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
+    {"model_id": "nicole", "name": "Николь Демара", "rank": "A", "type": "Агент", "attr": "Эфир • Поддержка"},
+    {"model_id": "corin", "name": "Корин Уикс", "rank": "A", "type": "Агент", "attr": "Физ. • Нападение"},
+    {"model_id": "lucy", "name": "Люси", "rank": "A", "type": "Агент", "attr": "Огонь • Поддержка"},
+    {"model_id": "seth", "name": "Сет Лоуэлл", "rank": "A", "type": "Агент", "attr": "Электро • Оборона"},
+    {"model_id": "wengine_a", "name": "Пароварка", "rank": "A", "type": "Амплификатор", "attr": "Устрашение"},
+    {"model_id": "wengine_a", "name": "Драгоценная окаменелость", "rank": "A", "type": "Амплификатор", "attr": "Устрашение"},
 ]
 
 B_ENGINES = [
-    {"name": "«Лунная фаза» I", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
-    {"name": "«Лунная фаза» II", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
-    {"name": "«Реверберация» I", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
-    {"name": "«Реверберация» II", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
-    {"name": "«Вихрь» — Стрела", "rank": "B", "type": "Амплификатор", "attr": "Устрашение"},
-    {"name": "«Магнитная буря»", "rank": "B", "type": "Амплификатор", "attr": "Аномалия"},
-    {"name": "«Идентификатор»", "rank": "B", "type": "Амплификатор", "attr": "Оборона"},
+    {"model_id": "wengine_b", "name": "«Лунная фаза» I", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
+    {"model_id": "wengine_b", "name": "«Лунная фаза» II", "rank": "B", "type": "Амплификатор", "attr": "Нападение"},
+    {"model_id": "wengine_b", "name": "«Реверберация» I", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
+    {"model_id": "wengine_b", "name": "«Реверберация» II", "rank": "B", "type": "Амплификатор", "attr": "Поддержка"},
+    {"model_id": "wengine_b", "name": "«Вихрь» — Стрела", "rank": "B", "type": "Амплификатор", "attr": "Устрашение"},
+    {"model_id": "wengine_b", "name": "«Магнитная буря»", "rank": "B", "type": "Амплификатор", "attr": "Аномалия"},
+    {"model_id": "wengine_b", "name": "«Идентификатор»", "rank": "B", "type": "Амплификатор", "attr": "Оборона"},
 ]
 
 
@@ -122,8 +125,7 @@ class ZZZGachaSimulator:
     def reset(self):
         self.polychromes = 16000
         self.tapes = 20
-        self.residual_signals = 40  # Кэшбэк за дубликаты
-        # Раздельный гарант для персонажей и амплификаторов (как в ZZZ)
+        self.residual_signals = 40
         self.pity = {
             "character": {"s": 0, "a": 0, "guarantee_s": False, "guarantee_a": False},
             "wengine": {"s": 0, "a": 0, "guarantee_s": False, "guarantee_a": False},
@@ -154,7 +156,6 @@ class ZZZGachaSimulator:
         standard_pool = STANDARD_S_AGENTS if kind == "character" else STANDARD_S_ENGINES
 
         if random.random() < s_prob:
-            # Выпал ранг S
             pulled_at = state_p["s"]
             state_p["s"] = 0
             self.s_count += 1
@@ -174,8 +175,7 @@ class ZZZGachaSimulator:
 
             item["pity"] = pulled_at
             item["status"] = status
-            # 30% шанс эффекта "фейк-аута" (ТВ сначала загорается фиолетовым A, потом глючит в S)
-            item["fakeout"] = random.random() < 0.30
+            item["fakeout"] = random.random() < 0.28
         else:
             a_prob = 1.0 if state_p["a"] >= 10 else 0.094
             if random.random() < a_prob:
@@ -196,7 +196,6 @@ class ZZZGachaSimulator:
                 item["status"] = "БАЗОВЫЙ"
                 item["fakeout"] = False
 
-        # Образы сознания (M0..M6) и начисление Сигнальных остатков
         name = item["name"]
         prev_copies = self.collection.get(name, 0)
         new_copies = prev_copies + 1
@@ -206,13 +205,12 @@ class ZZZGachaSimulator:
         item["copies"] = new_copies
         item["mindscape"] = min(6, new_copies - 1) if item["type"] == "Агент" else None
 
-        cashback = 0
         if item["rank"] == "S":
             cashback = 100 if new_copies > 7 else 40
         elif item["rank"] == "A":
             cashback = 20 if new_copies > 7 else 8
         else:
-            cashback = 2  # Затухающий сигнал в пересчёте
+            cashback = 2
 
         self.residual_signals += cashback
         item["cashback"] = cashback
@@ -267,12 +265,12 @@ class ZZZGachaSimulator:
 
 sim = ZZZGachaSimulator()
 
-HTML_PAGE = """
+HTML_PAGE = r"""
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>ZZZ // ПОИСК СИГНАЛА — TV EDITION</title>
+    <title>ZZZ // ПОИСК СИГНАЛА — STAGE & MODELS</title>
     <style>
         :root {
             --bg: #0b0b0e;
@@ -304,12 +302,13 @@ HTML_PAGE = """
             display: flex;
             flex-direction: column;
             user-select: none;
+            overflow-x: hidden;
         }
         body::after {
             content: "";
             position: fixed;
             inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
             background-size: 100% 4px;
             pointer-events: none;
             z-index: 999;
@@ -416,7 +415,7 @@ HTML_PAGE = """
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 430px;
+            min-height: 440px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.6);
         }
         .banner-bg-text {
@@ -482,20 +481,28 @@ HTML_PAGE = """
             background: rgba(10, 10, 13, 0.72);
             border: 1px solid #2e2e38;
             border-radius: 16px;
-            padding: 18px 20px;
+            padding: 14px 20px;
             flex-wrap: wrap;
         }
+        .banner-preview-model {
+            width: 96px;
+            height: 110px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         .rank-emblem-s {
-            width: 66px; height: 66px;
+            width: 58px; height: 58px;
             border-radius: 14px;
             background: linear-gradient(135deg, #ffd000, #ff6b00);
             color: #000;
-            font-size: 40px; font-weight: 900; font-style: italic;
+            font-size: 36px; font-weight: 900; font-style: italic;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 0 25px rgba(255, 184, 0, 0.38);
             flex-shrink: 0;
         }
-        .hero-info h2 { margin: 0 0 4px 0; font-size: 25px; font-weight: 900; }
+        .hero-info h2 { margin: 0 0 4px 0; font-size: 24px; font-weight: 900; }
         .hero-meta { color: var(--muted); font-size: 14px; font-weight: 700; }
         .a-rateup {
             margin-left: auto;
@@ -549,26 +556,49 @@ HTML_PAGE = """
         .btn-pull .p-label { font-size: 15px; font-style: italic; }
         .btn-pull .p-cost { font-size: 12px; opacity: 0.85; margin-top: 2px; }
 
-        /* Оверлей 3D-телевизоров */
+        /* Общий оверлей */
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(7, 7, 10, 0.97);
+            background: rgba(6, 6, 9, 0.98);
             z-index: 100;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
         .overlay.show { display: flex; }
+
+        /* === ЭТАП 1: ВРАЩАЮЩИЕСЯ ТЕЛЕВИЗОРЫ (ТОЛЬКО РЕДКОСТИ) === */
+        .s-alert-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, rgba(255,184,0,0.12), rgba(255,102,0,0.35), rgba(255,184,0,0.12));
+            border: 2px solid var(--s-gold);
+            color: var(--s-gold);
+            padding: 8px 24px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            box-shadow: 0 0 35px rgba(255, 184, 0, 0.55);
+            animation: alertFlash 0.35s infinite alternate;
+        }
+        .s-alert-banner.active { display: flex; }
+        @keyframes alertFlash {
+            from { transform: scale(0.98); box-shadow: 0 0 20px rgba(255, 184, 0, 0.4); }
+            to { transform: scale(1.03); box-shadow: 0 0 48px rgba(255, 184, 0, 0.9); }
+        }
 
         .tv-stage-header {
             font-size: 14px;
             font-weight: 900;
             letter-spacing: 3px;
             color: var(--lime);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             text-transform: uppercase;
         }
 
@@ -579,14 +609,11 @@ HTML_PAGE = """
             perspective: 1100px;
             margin-bottom: 24px;
         }
-        .tv-wall.single {
-            grid-template-columns: 240px;
-        }
+        .tv-wall.single { grid-template-columns: 240px; }
         @media (max-width: 860px) {
             .tv-wall { grid-template-columns: repeat(2, 145px); gap: 12px; }
         }
 
-        /* 3D Корпус телевизора */
         .tv-unit {
             height: 125px;
             background: linear-gradient(145deg, #2b2b34, #17171d);
@@ -598,13 +625,10 @@ HTML_PAGE = """
             justify-content: space-between;
             box-shadow: 0 12px 28px rgba(0,0,0,0.75);
             transform-style: preserve-3d;
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
         }
         .tv-wall.single .tv-unit { height: 185px; padding: 12px; }
-
-        .tv-unit.spinning {
-            animation: tvSpin 0.45s linear infinite;
-        }
+        .tv-unit.spinning { animation: tvSpin 0.42s linear infinite; }
         @keyframes tvSpin {
             0% { transform: rotateY(0deg) scale(0.94); }
             50% { transform: rotateY(180deg) scale(1.02); }
@@ -621,19 +645,17 @@ HTML_PAGE = """
         }
         .tv-unit.locked-S {
             border-color: var(--s-gold);
-            box-shadow: 0 0 40px rgba(255, 184, 0, 0.85);
+            box-shadow: 0 0 45px rgba(255, 184, 0, 0.95);
             animation: sPop 0.35s ease-out;
         }
-        .tv-unit.glitching {
-            animation: tvGlitch 0.12s infinite;
-        }
+        .tv-unit.glitching { animation: tvGlitch 0.11s infinite; }
         @keyframes sPop {
-            0% { transform: scale(1.18); }
+            0% { transform: scale(1.2); }
             100% { transform: scale(1); }
         }
         @keyframes tvGlitch {
-            0% { transform: translate(-3px, 2px) skewX(4deg); }
-            50% { transform: translate(3px, -2px) skewX(-4deg); }
+            0% { transform: translate(-3px, 2px) skewX(5deg); }
+            50% { transform: translate(3px, -2px) skewX(-5deg); }
             100% { transform: translate(0, 0); }
         }
 
@@ -649,40 +671,31 @@ HTML_PAGE = """
             justify-content: center;
             border: 2px solid #101015;
         }
-        .tv-crt canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
+        .tv-crt canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
         .tv-signal-label {
             position: relative;
             z-index: 2;
-            font-size: 46px;
+            font-size: 54px;
             font-weight: 900;
             font-style: italic;
             display: none;
             line-height: 1;
         }
-        .tv-wall.single .tv-signal-label { font-size: 72px; }
-        .tv-item-mini {
+        .tv-wall.single .tv-signal-label { font-size: 84px; }
+        .tv-rarity-sub {
             position: relative;
             z-index: 2;
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
             margin-top: 4px;
-            text-align: center;
-            padding: 0 4px;
             display: none;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
+            opacity: 0.9;
         }
         .locked-B .tv-signal-label { display: block; color: var(--b-blue); text-shadow: -2px 0 #ff0055, 2px 0 #00ffff; }
         .locked-A .tv-signal-label { display: block; color: var(--a-purple); text-shadow: -2px 0 #ff0055, 2px 0 #00ffff; }
         .locked-S .tv-signal-label { display: block; color: var(--s-gold); text-shadow: -3px 0 #ff3b00, 3px 0 #d8fa00; }
-        .locked-B .tv-item-mini, .locked-A .tv-item-mini, .locked-S .tv-item-mini { display: block; }
+        .locked-B .tv-rarity-sub, .locked-A .tv-rarity-sub, .locked-S .tv-rarity-sub { display: block; }
 
         .tv-knobs {
             display: flex;
@@ -696,27 +709,196 @@ HTML_PAGE = """
         .knobs-dots { display: flex; gap: 4px; }
         .knob { width: 7px; height: 7px; border-radius: 50%; background: #444452; }
 
-        /* Сетка итоговых карточек */
+        /* === ЭТАП 2: ПОЛНОЭКРАННЫЙ ПОДИУМ И МОДЕЛЬКА === */
+        #showcase-phase {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .stage-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .stage-backdrop svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .showcase-hud-top {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+        }
+        .slot-counter {
+            background: rgba(12, 12, 16, 0.85);
+            border: 1px solid #3a3a48;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            color: var(--lime);
+        }
+        .btn-skip-all {
+            background: rgba(24, 24, 30, 0.9);
+            color: #fff;
+            border: 1px solid #4a4a5a;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 20;
+        }
+        .btn-skip-all:hover { background: var(--lime); color: #000; border-color: var(--lime); }
+
+        .character-stage-center {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .model-wrapper {
+            width: min(460px, 82vw);
+            height: min(520px, 64vh);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            animation: modelEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: drop-shadow(0 18px 28px rgba(0,0,0,0.85));
+        }
+        .model-wrapper svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        @keyframes modelEntrance {
+            0% { opacity: 0; transform: translateY(35px) scale(0.9); filter: brightness(2.5); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+        }
+
+        .showcase-hud-bottom {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 24px 36px 30px 36px;
+            background: linear-gradient(to top, rgba(5,5,8,0.95) 35%, transparent 100%);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .reveal-title-block {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            animation: slideRight 0.35s ease-out;
+        }
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(-25px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .big-rank-badge {
+            width: 78px;
+            height: 78px;
+            border-radius: 18px;
+            font-size: 52px;
+            font-weight: 900;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .big-rank-S {
+            background: linear-gradient(135deg, #ffe600, #ff6a00);
+            color: #000;
+            box-shadow: 0 0 40px rgba(255, 184, 0, 0.8);
+        }
+        .big-rank-A {
+            background: linear-gradient(135deg, #e879f9, #9333ea);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(217, 70, 239, 0.65);
+        }
+        .big-rank-B {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #fff;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+        }
+        .reveal-name {
+            font-size: clamp(26px, 4vw, 44px);
+            font-weight: 900;
+            font-style: italic;
+            margin: 0;
+            line-height: 1.05;
+            text-transform: uppercase;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.9);
+        }
+        .reveal-sub {
+            font-size: 15px;
+            font-weight: 700;
+            color: #d4d4dc;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tag-pill {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .tap-hint {
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--lime);
+            animation: blinkHint 1.1s infinite alternate;
+        }
+        @keyframes blinkHint {
+            from { opacity: 0.45; }
+            to { opacity: 1; }
+        }
+
+        /* === ЭТАП 3: ИТОГОВАЯ СЕТКА КАРТОЧЕК === */
         .results-grid {
             display: grid;
-            grid-template-columns: repeat(5, minmax(145px, 1fr));
+            grid-template-columns: repeat(5, minmax(150px, 1fr));
             gap: 12px;
-            max-width: 920px;
+            max-width: 960px;
             width: 100%;
             margin-bottom: 20px;
         }
-        .results-grid.single { grid-template-columns: minmax(230px, 280px); }
-        @media (max-width: 800px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+        .results-grid.single { grid-template-columns: minmax(240px, 290px); }
+        @media (max-width: 820px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
 
         .drop-card {
             background: #17171d;
             border: 2px solid #2e2e38;
             border-radius: 14px;
-            padding: 13px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 152px;
+            min-height: 185px;
             animation: cardPop 0.25s ease-out backwards;
         }
         @keyframes cardPop {
@@ -725,8 +907,8 @@ HTML_PAGE = """
         }
         .drop-card.card-S {
             border-color: var(--s-gold);
-            background: linear-gradient(160deg, #2b2108, #18181f);
-            box-shadow: 0 0 25px rgba(255, 184, 0, 0.35);
+            background: linear-gradient(160deg, #2e2206, #18181f);
+            box-shadow: 0 0 28px rgba(255, 184, 0, 0.4);
         }
         .drop-card.card-A {
             border-color: var(--a-purple);
@@ -737,6 +919,14 @@ HTML_PAGE = """
         .card-S .drop-rank { color: var(--s-gold); }
         .card-A .drop-rank { color: var(--a-purple); }
         .card-B .drop-rank { color: var(--b-blue); }
+        .card-mini-svg {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px 0;
+        }
+        .card-mini-svg svg { height: 100%; width: auto; }
         .badge-new {
             background: var(--lime); color: #000;
             font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px;
@@ -745,9 +935,9 @@ HTML_PAGE = """
             background: #2c2c38; color: #f4f4f6;
             font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px;
         }
-        .drop-name { font-size: 15px; font-weight: 800; margin: 8px 0 3px 0; }
+        .drop-name { font-size: 14px; font-weight: 800; margin: 4px 0 2px 0; }
         .drop-meta { font-size: 11px; color: var(--muted); }
-        .drop-cashback { font-size: 10px; color: var(--s-gold); margin-top: 6px; font-weight: 700; }
+        .drop-cashback { font-size: 10px; color: var(--s-gold); margin-top: 4px; font-weight: 700; }
 
         /* История */
         .history-modal {
@@ -782,7 +972,7 @@ HTML_PAGE = """
 <body>
     <div class="topbar">
         <div class="brand">
-            <span class="brand-badge">ZZZ // TV-SIGNAL</span>
+            <span class="brand-badge">ZZZ // SIGNAL</span>
             <span class="brand-title">ПОИСК СИГНАЛА</span>
         </div>
         <div class="currencies">
@@ -794,7 +984,7 @@ HTML_PAGE = """
                 <span class="dot-tape"></span>
                 <span id="tape-val">0</span>
             </div>
-            <div class="pill" title="Сигнальные остатки (кэшбэк)">
+            <div class="pill" title="Сигнальные остатки">
                 <span class="dot-sig"></span>
                 <span id="sig-val">0</span>
             </div>
@@ -831,6 +1021,7 @@ HTML_PAGE = """
             </div>
 
             <div class="hero-showcase">
+                <div class="banner-preview-model" id="banner-model-preview"></div>
                 <div class="rank-emblem-s">S</div>
                 <div class="hero-info">
                     <div style="font-size:11px; color:var(--lime); font-weight:900;" id="h-tag"></div>
@@ -859,19 +1050,41 @@ HTML_PAGE = """
         </div>
     </div>
 
-    <!-- Оверлей вращающихся телевизоров -->
+    <!-- ОВЕРЛЕЙ КРУТОК (3 ЭТАПА) -->
     <div class="overlay" id="pull-overlay">
+        <!-- ЭТАП 1: ТЕЛЕВИЗОРЫ С РЕДКОСТЯМИ -->
         <div id="tv-phase" style="display:flex; flex-direction:column; align-items:center;">
+            <div class="s-alert-banner" id="s-alert-banner">⚡ ОБНАРУЖЕН СИГНАЛ S-РАНГА (5★) ⚡</div>
             <div class="tv-stage-header" id="tv-header">НАСТРОЙКА ЧАСТОТЫ...</div>
             <div class="tv-wall" id="tv-wall"></div>
             <div style="display:flex; gap:12px;">
-                <button class="btn-sub" id="btn-skip" onclick="skipToResults()">ПРОПУСТИТЬ ⏭</button>
-                <button class="btn-pull btn-x10" id="btn-to-cards" style="display:none;" onclick="showCardsPhase()">
-                    <span class="p-label">ПОКАЗАТЬ СИГНАЛЫ</span>
+                <button class="btn-sub" onclick="startShowcasePhase()">К ПОКАЗУ СЛОТОВ ⏭</button>
+                <button class="btn-pull btn-x10" id="btn-to-showcase" style="display:none;" onclick="startShowcasePhase()">
+                    <span class="p-label">РАСКРЫТЬ СИГНАЛЫ ▶</span>
                 </button>
             </div>
         </div>
 
+        <!-- ЭТАП 2: ПОЛНОЭКРАННЫЙ ПОКАЗ СЛОТОВ НА ПОДИУМЕ -->
+        <div id="showcase-phase" onclick="nextShowcaseSlot()">
+            <div class="stage-backdrop" id="stage-backdrop"></div>
+
+            <div class="showcase-hud-top">
+                <div class="slot-counter" id="slot-counter">СИГНАЛ 1 / 10</div>
+                <button class="btn-skip-all" onclick="event.stopPropagation(); showSummaryPhase();">ПРОПУСТИТЬ ВСЁ ⏭</button>
+            </div>
+
+            <div class="character-stage-center">
+                <div class="model-wrapper" id="model-wrapper"></div>
+            </div>
+
+            <div class="showcase-hud-bottom">
+                <div class="reveal-title-block" id="reveal-title-block"></div>
+                <div class="tap-hint">НАЖМИТЕ В ЛЮБОЕ МЕСТО ДЛЯ ПРОДОЛЖЕНИЯ ▶</div>
+            </div>
+        </div>
+
+        <!-- ЭТАП 3: ИТОГОВАЯ СЕТКА -->
         <div id="results-phase" style="display:none; width:100%; flex-direction:column; align-items:center;">
             <div class="results-grid" id="results-grid"></div>
             <button class="btn-pull btn-x10" onclick="closePullOverlay()">
@@ -897,6 +1110,7 @@ HTML_PAGE = """
         let appState = null;
         let currentBanner = 'char_miyabi';
         let currentResults = [];
+        let showcaseIndex = 0;
         let noiseAnimId = null;
         let revealTimers = [];
         let audioCtx = null;
@@ -919,15 +1133,504 @@ HTML_PAGE = """
 
         function playRankSound(rank) {
             if (rank === 'S') {
-                playTone(523.25, 'sawtooth', 0.35, 0.1);
-                setTimeout(() => playTone(659.25, 'sawtooth', 0.35, 0.1), 70);
-                setTimeout(() => playTone(783.99, 'sawtooth', 0.5, 0.12), 140);
+                playTone(523.25, 'sawtooth', 0.35, 0.11);
+                setTimeout(() => playTone(659.25, 'sawtooth', 0.35, 0.11), 75);
+                setTimeout(() => playTone(783.99, 'sawtooth', 0.45, 0.12), 150);
+                setTimeout(() => playTone(1046.5, 'triangle', 0.6, 0.14), 220);
             } else if (rank === 'A') {
                 playTone(440, 'triangle', 0.22, 0.09);
-                setTimeout(() => playTone(554.37, 'triangle', 0.25, 0.09), 60);
+                setTimeout(() => playTone(554.37, 'triangle', 0.25, 0.09), 65);
             } else {
-                playTone(240, 'square', 0.1, 0.05);
+                playTone(250, 'square', 0.09, 0.045);
             }
+        }
+
+        /* =====================================================================
+           УНИКАЛЬНЫЕ ПОДИУМЫ ДЛЯ ЛЕГЕНДАРОК (S) И СТАНДАРТНЫЕ ДЛЯ (A / B)
+           ===================================================================== */
+        function buildPodiumSVG(item) {
+            const id = item.model_id;
+            const rank = item.rank;
+
+            // B-ранг: Индустриальный синий подиум
+            if (rank === 'B') {
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgB" cx="50%" cy="45%" r="60%">
+                            <stop offset="0%" stop-color="#0c2842"/>
+                            <stop offset="65%" stop-color="#07101c"/>
+                            <stop offset="100%" stop-color="#04060a"/>
+                        </radialGradient>
+                        <linearGradient id="discB" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#0284c7"/>
+                            <stop offset="50%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgB)"/>
+                    <polygon points="380,0 820,0 720,620 480,620" fill="rgba(56,189,248,0.06)"/>
+                    <g transform="translate(600, 625)">
+                        <ellipse cx="0" cy="24" rx="280" ry="62" fill="#061524" stroke="#1e3a5f" stroke-width="3"/>
+                        <ellipse cx="0" cy="10" rx="240" ry="50" fill="#0b2239" stroke="url(#discB)" stroke-width="5"/>
+                        <ellipse cx="0" cy="6" rx="185" ry="36" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="18 10"/>
+                        <ellipse cx="0" cy="4" rx="130" ry="24" fill="rgba(56,189,248,0.18)"/>
+                    </g>
+                </svg>`;
+            }
+
+            // A-ранг: Неоновый уличный подиум ZZZ (фиолетовый + лайм)
+            if (rank === 'A') {
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgA" cx="50%" cy="45%" r="62%">
+                            <stop offset="0%" stop-color="#2e1042"/>
+                            <stop offset="60%" stop-color="#12091c"/>
+                            <stop offset="100%" stop-color="#06050a"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgA)"/>
+                    <polygon points="320,0 880,0 750,625 450,625" fill="rgba(217,70,239,0.09)"/>
+                    <!-- Заднее неоновое кольцо -->
+                    <circle cx="600" cy="360" r="245" fill="none" stroke="#d946ef" stroke-width="6" opacity="0.45"/>
+                    <circle cx="600" cy="360" r="265" fill="none" stroke="#d8fa00" stroke-width="2" stroke-dasharray="30 16" opacity="0.55"/>
+                    <!-- Подиум -->
+                    <g transform="translate(600, 625)">
+                        <ellipse cx="0" cy="28" rx="310" ry="68" fill="#140b1f" stroke="#4c1d95" stroke-width="4"/>
+                        <ellipse cx="0" cy="12" rx="265" ry="54" fill="#231138" stroke="#d946ef" stroke-width="6"/>
+                        <ellipse cx="0" cy="6" rx="210" ry="40" fill="none" stroke="#d8fa00" stroke-width="3" stroke-dasharray="24 12"/>
+                        <ellipse cx="0" cy="4" rx="150" ry="28" fill="rgba(217,70,239,0.25)"/>
+                    </g>
+                </svg>`;
+            }
+
+            // === УНИКАЛЬНЫЕ ПОДИУМЫ ДЛЯ КАЖДОЙ ЛЕГЕНДАРКИ (S-РАНГ) ===
+            if (id === 'miyabi') {
+                // ХОСИМИ МИЯБИ: Ледяной священный подиум Секции 6, ворота Тории и синие духи-лисы
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgMiyabi" cx="50%" cy="42%" r="65%">
+                            <stop offset="0%" stop-color="#0a3656"/>
+                            <stop offset="55%" stop-color="#061729"/>
+                            <stop offset="100%" stop-color="#030711"/>
+                        </radialGradient>
+                        <linearGradient id="iceGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#a5f3fc"/>
+                            <stop offset="50%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#1e3a8a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgMiyabi)"/>
+                    <!-- Ледяные тории Секции 6 на фоне -->
+                    <g opacity="0.38" stroke="#38bdf8" fill="none">
+                        <path d="M330,150 Q600,190 870,150" stroke-width="18"/>
+                        <line x1="370" y1="215" x2="830" y2="215" stroke-width="10"/>
+                        <line x1="430" y1="165" x2="415" y2="620" stroke-width="14"/>
+                        <line x1="770" y1="165" x2="785" y2="620" stroke-width="14"/>
+                        <circle cx="600" cy="350" r="230" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="14 8"/>
+                    </g>
+                    <!-- Кристаллы льда по бокам -->
+                    <polygon points="270,630 310,470 355,630" fill="url(#iceGrad)" opacity="0.75"/>
+                    <polygon points="325,635 360,520 395,635" fill="#bae6fd" opacity="0.55"/>
+                    <polygon points="845,630 890,460 930,630" fill="url(#iceGrad)" opacity="0.75"/>
+                    <polygon points="805,635 840,515 875,635" fill="#bae6fd" opacity="0.55"/>
+                    <!-- Спектральные огни духа -->
+                    <circle cx="420" cy="310" r="24" fill="#38bdf8" opacity="0.35"/>
+                    <circle cx="420" cy="310" r="10" fill="#e0f2fe"/>
+                    <circle cx="785" cy="275" r="20" fill="#38bdf8" opacity="0.35"/>
+                    <circle cx="785" cy="275" r="8" fill="#e0f2fe"/>
+                    <!-- Уникальный ледяной подиум -->
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#05192d" stroke="#38bdf8" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#0c2d48" stroke="#7dd3fc" stroke-width="6"/>
+                        <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#ffb800" stroke-width="2.5" stroke-dasharray="20 10"/>
+                        <ellipse cx="0" cy="4" rx="170" ry="30" fill="rgba(125,211,252,0.32)"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (id === 'ellen') {
+                // ЭЛЛЕН ДЖО: Ало-чёрный готический подиум Виктории с гигантским силуэтом акулы
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgEllen" cx="50%" cy="42%" r="65%">
+                            <stop offset="0%" stop-color="#4c0519"/>
+                            <stop offset="58%" stop-color="#19040b"/>
+                            <stop offset="100%" stop-color="#060305"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgEllen)"/>
+                    <!-- Силуэт акульего плавника и викторианской розетки -->
+                    <path d="M510,450 C520,220 630,130 710,115 C665,225 660,330 695,450 Z" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="2"/>
+                    <circle cx="600" cy="355" r="245" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="10 8" opacity="0.45"/>
+                    <circle cx="600" cy="355" r="215" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.35"/>
+                    <!-- Алый бархатно-стальной подиум -->
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#1c060d" stroke="#fb7185" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#3b0716" stroke="#fda4af" stroke-width="6"/>
+                        <ellipse cx="0" cy="8" rx="235" ry="44" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="16 12"/>
+                        <ellipse cx="0" cy="4" rx="170" ry="30" fill="rgba(244,63,94,0.35)"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (id === 'lycaon') {
+                // ФОН ЛИКАОН: Лунный циферблат Виктории и серебристо-ледяной подиум
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgLycaon" cx="50%" cy="40%" r="65%">
+                            <stop offset="0%" stop-color="#1e293b"/>
+                            <stop offset="60%" stop-color="#090d16"/>
+                            <stop offset="100%" stop-color="#030508"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgLycaon)"/>
+                    <circle cx="600" cy="330" r="220" fill="rgba(226,232,240,0.08)" stroke="#94a3b8" stroke-width="4"/>
+                    <circle cx="600" cy="330" r="255" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 14"/>
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#1e293b" stroke="#e2e8f0" stroke-width="6"/>
+                        <ellipse cx="0" cy="8" rx="230" ry="42" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (id === 'grace' || id === 'koleda') {
+                // БЕЛОБОГ (Грейс / Коляда): Индустриальный подиум с катушками Теслы и строительной разметкой
+                const mainCol = id === 'grace' ? '#38bdf8' : '#f97316';
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bgBelobog" cx="50%" cy="42%" r="65%">
+                            <stop offset="0%" stop-color="#3b1d08"/>
+                            <stop offset="60%" stop-color="#120b07"/>
+                            <stop offset="100%" stop-color="#060505"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1200" height="800" fill="url(#bgBelobog)"/>
+                    <polygon points="340,620 410,180 440,180 390,620" fill="#27272a" stroke="#facc15" stroke-width="2"/>
+                    <polygon points="860,620 790,180 760,180 810,620" fill="#27272a" stroke="#facc15" stroke-width="2"/>
+                    <circle cx="600" cy="350" r="235" fill="none" stroke="${mainCol}" stroke-width="6" stroke-dasharray="40 15" opacity="0.55"/>
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#18181b" stroke="#facc15" stroke-width="5"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#27272a" stroke="${mainCol}" stroke-width="6"/>
+                        <ellipse cx="0" cy="6" rx="220" ry="42" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="22 14"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (id === 'rina') {
+                // АЛЕКСАНДРИНА: Призрачный викторианский подиум с электро-кольцами
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <rect width="1200" height="800" fill="#0d081a"/>
+                    <circle cx="600" cy="340" r="250" fill="rgba(168,85,247,0.12)" stroke="#c084fc" stroke-width="3" stroke-dasharray="12 12"/>
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#160d2b" stroke="#a855f7" stroke-width="4"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#241445" stroke="#e9d5ff" stroke-width="5"/>
+                        <ellipse cx="0" cy="6" rx="215" ry="40" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (id === 'soldier11' || id === 'nekomata') {
+                // СОЛДАТ 11 / НЭКОМАТА: Тактический огненный или неоновый уличный подиум
+                const c1 = id === 'soldier11' ? '#ff6600' : '#f43f5e';
+                const c2 = id === 'soldier11' ? '#facc15' : '#d8fa00';
+                return `
+                <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                    <rect width="1200" height="800" fill="#120907"/>
+                    <polygon points="260,0 940,0 780,630 420,630" fill="rgba(255,102,0,0.08)"/>
+                    <circle cx="600" cy="350" r="240" fill="none" stroke="${c1}" stroke-width="6" opacity="0.5"/>
+                    <circle cx="600" cy="350" r="205" fill="none" stroke="${c2}" stroke-width="3" stroke-dasharray="25 12" opacity="0.65"/>
+                    <g transform="translate(600, 628)">
+                        <ellipse cx="0" cy="34" rx="345" ry="74" fill="#1c110d" stroke="${c1}" stroke-width="5"/>
+                        <ellipse cx="0" cy="14" rx="295" ry="60" fill="#291711" stroke="${c2}" stroke-width="5"/>
+                        <ellipse cx="0" cy="6" rx="210" ry="40" fill="rgba(255,184,0,0.22)"/>
+                    </g>
+                </svg>`;
+            }
+
+            // S-ранг Амплификатор: Золотой резонансный пьедестал
+            return `
+            <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+                <rect width="1200" height="800" fill="#140f05"/>
+                <circle cx="600" cy="340" r="240" fill="rgba(255,184,0,0.12)" stroke="#ffb800" stroke-width="5"/>
+                <circle cx="600" cy="340" r="275" fill="none" stroke="#d8fa00" stroke-width="2" stroke-dasharray="18 14"/>
+                <g transform="translate(600, 628)">
+                    <ellipse cx="0" cy="34" rx="345" ry="74" fill="#211807" stroke="#ffb800" stroke-width="5"/>
+                    <ellipse cx="0" cy="14" rx="295" ry="60" fill="#332409" stroke="#fde047" stroke-width="6"/>
+                </g>
+            </svg>`;
+        }
+
+        /* =====================================================================
+           МОДЕЛЬКИ ПЕРСОНАЖЕЙ И АМПЛИФИКАТОРОВ (МАКСИМАЛЬНО БЛИЗКИЕ К ИГРОВЫМ)
+           ===================================================================== */
+        function buildCharacterSVG(item) {
+            const id = item.model_id;
+
+            // Амплификаторы (W-Engines)
+            if (id.startsWith('wengine')) {
+                const col = id === 'wengine_s' ? '#ffb800' : (id === 'wengine_a' ? '#d946ef' : '#38bdf8');
+                const core = id === 'wengine_s' ? '#fef08a' : (id === 'wengine_a' ? '#f5d0fe' : '#bae6fd');
+                return `
+                <svg viewBox="0 0 300 360">
+                    <defs>
+                        <radialGradient id="wCore_${id}" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="45%" stop-color="${core}"/>
+                            <stop offset="100%" stop-color="${col}"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="150" cy="332" rx="75" ry="14" fill="rgba(0,0,0,0.6)"/>
+                    <g transform="translate(150, 175)">
+                        <circle r="108" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="45 18" opacity="0.65"/>
+                        <ellipse rx="122" ry="42" transform="rotate(-24)" fill="none" stroke="${col}" stroke-width="7"/>
+                        <ellipse rx="122" ry="42" transform="rotate(24)" fill="none" stroke="#e4e4e7" stroke-width="5"/>
+                        <circle r="68" fill="#18181f" stroke="${col}" stroke-width="8"/>
+                        <circle r="48" fill="url(#wCore_${id})"/>
+                        <polygon points="0,-32 28,0 0,32 -28,0" fill="#09090b" opacity="0.75"/>
+                        <circle r="12" fill="#ffffff"/>
+                    </g>
+                </svg>`;
+            }
+
+            // Профили внешности всех 18 персонажей ZZZ
+            const chars = {
+                miyabi: {
+                    skin: '#ffe8dc', hair: '#111625', hairAccent: '#1e293b', eye: '#e11d48',
+                    coat: '#132a3a', inner: '#f8fafc', tie: '#dc2626', skirt: '#0f172a', boots: '#090d16',
+                    ears: 'fox', tail: 'none', headwear: 'hairpin_red', weapon: 'katana_frost', aura: '#38bdf8'
+                },
+                ellen: {
+                    skin: '#ffece2', hair: '#121217', hairAccent: '#e11d48', eye: '#f43f5e',
+                    coat: '#18181f', inner: '#ffffff', tie: '#e11d48', skirt: '#111116', boots: '#09090c',
+                    ears: 'none', tail: 'shark', headwear: 'maid_frill', weapon: 'shark_shears', aura: '#fb7185'
+                },
+                lycaon: {
+                    skin: '#f8fafc', hair: '#e2e8f0', hairAccent: '#94a3b8', eye: '#dc2626',
+                    coat: '#1e293b', inner: '#f8fafc', tie: '#38bdf8', skirt: '#0f172a', boots: '#38bdf8',
+                    ears: 'wolf', tail: 'wolf_white', headwear: 'eyepatch_right', weapon: 'claws_ice', aura: '#7dd3fc'
+                },
+                grace: {
+                    skin: '#ffd9c2', hair: '#5c3a21', hairAccent: '#78350f', eye: '#38bdf8',
+                    coat: '#ea580c', inner: '#f8fafc', tie: '#facc15', skirt: '#1e293b', boots: '#27272a',
+                    ears: 'none', tail: 'none', headwear: 'goggles', weapon: 'nailgun', aura: '#38bdf8'
+                },
+                rina: {
+                    skin: '#fff1eb', hair: '#e2e8f0', hairAccent: '#cbd5e1', eye: '#a855f7',
+                    coat: '#18181b', inner: '#ffffff', tie: '#7e22ce', skirt: '#111115', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'maid_frill', weapon: 'ghost_dolls', aura: '#c084fc'
+                },
+                koleda: {
+                    skin: '#ffe4d4', hair: '#dc2626', hairAccent: '#f97316', eye: '#f59e0b',
+                    coat: '#f97316', inner: '#18181b', tie: '#facc15', skirt: '#18181b', boots: '#27272a',
+                    ears: 'none', tail: 'none', headwear: 'eyepatch_left', weapon: 'warhammer', aura: '#fb923c'
+                },
+                soldier11: {
+                    skin: '#ffe5d4', hair: '#fef08a', hairAccent: '#facc15', eye: '#f97316',
+                    coat: '#27272a', inner: '#ea580c', tie: '#facc15', skirt: '#18181b', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'tactical_visor', weapon: 'flame_blade', aura: '#ff6600'
+                },
+                nekomata: {
+                    skin: '#f5cbb7', hair: '#1c1917', hairAccent: '#dc2626', eye: '#22c55e',
+                    coat: '#dc2626', inner: '#ffffff', tie: '#18181b', skirt: '#18181b', boots: '#dc2626',
+                    ears: 'cat_black', tail: 'cat_twin', headwear: 'hairpin_red', weapon: 'twin_daggers', aura: '#f43f5e'
+                },
+                soukaku: {
+                    skin: '#bae6fd', hair: '#f8fafc', hairAccent: '#e0f2fe', eye: '#f43f5e',
+                    coat: '#132a3a', inner: '#ffffff', tie: '#38bdf8', skirt: '#0f172a', boots: '#090d16',
+                    ears: 'oni_horns', tail: 'none', headwear: 'none', weapon: 'oni_banner', aura: '#38bdf8'
+                },
+                piper: {
+                    skin: '#ffe6d5', hair: '#fde047', hairAccent: '#facc15', eye: '#ef4444',
+                    coat: '#18181b', inner: '#dc2626', tie: '#facc15', skirt: '#27272a', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'red_cap', weapon: 'rotary_axe', aura: '#f97316'
+                },
+                anton: {
+                    skin: '#f1c2a5', hair: '#18181b', hairAccent: '#dc2626', eye: '#ef4444',
+                    coat: '#ea580c', inner: '#f1c2a5', tie: '#facc15', skirt: '#1e293b', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'red_band', weapon: 'pile_drill', aura: '#38bdf8'
+                },
+                ben: {
+                    skin: '#78350f', hair: '#92400e', hairAccent: '#b45309', eye: '#f59e0b',
+                    coat: '#ea580c', inner: '#facc15', tie: '#18181b', skirt: '#27272a', boots: '#18181b',
+                    ears: 'bear', tail: 'none', headwear: 'eyepatch_right', weapon: 'pillar', aura: '#f97316'
+                },
+                anby: {
+                    skin: '#ffe8dc', hair: '#f1f5f9', hairAccent: '#cbd5e1', eye: '#22c55e',
+                    coat: '#18181b', inner: '#ffffff', tie: '#84cc16', skirt: '#1e293b', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'headphones', weapon: 'electro_katana', aura: '#84cc16'
+                },
+                billy: {
+                    skin: '#d4d4d8', hair: '#f8fafc', hairAccent: '#e2e8f0', eye: '#ef4444',
+                    coat: '#dc2626', inner: '#18181b', tie: '#ffffff', skirt: '#18181b', boots: '#dc2626',
+                    ears: 'none', tail: 'none', headwear: 'cyborg_mask', weapon: 'dual_guns', aura: '#ef4444'
+                },
+                nicole: {
+                    skin: '#ffe5d6', hair: '#f472b6', hairAccent: '#ec4899', eye: '#22c55e',
+                    coat: '#18181b', inner: '#f472b6', tie: '#facc15', skirt: '#18181b', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'beret', weapon: 'briefcase_cannon', aura: '#e879f9'
+                },
+                corin: {
+                    skin: '#ffece2', hair: '#65a30d', hairAccent: '#4d7c0f', eye: '#84cc16',
+                    coat: '#18181b', inner: '#ffffff', tie: '#65a30d', skirt: '#111115', boots: '#18181b',
+                    ears: 'none', tail: 'none', headwear: 'maid_frill', weapon: 'buzzsaw', aura: '#a3e635'
+                },
+                lucy: {
+                    skin: '#ffe6d6', hair: '#fef08a', hairAccent: '#facc15', eye: '#ef4444',
+                    coat: '#18181b', inner: '#dc2626', tie: '#facc15', skirt: '#18181b', boots: '#dc2626',
+                    ears: 'none', tail: 'none', headwear: 'biker_helmet', weapon: 'spiked_bat', aura: '#f97316'
+                },
+                seth: {
+                    skin: '#ffe6d6', hair: '#e2e8f0', hairAccent: '#cbd5e1', eye: '#38bdf8',
+                    coat: '#1e3a8a', inner: '#f8fafc', tie: '#facc15', skirt: '#0f172a', boots: '#1e293b',
+                    ears: 'cat_white', tail: 'cat_fluffy', headwear: 'none', weapon: 'electro_shield', aura: '#38bdf8'
+                }
+            };
+
+            const c = chars[id] || chars.miyabi;
+
+            // Задние элементы (хвосты, оружие)
+            let backSvg = '';
+            if (c.tail === 'shark') {
+                backSvg += `<path d="M165,245 Q245,250 265,185 Q240,225 225,235 Q255,255 245,285 Q215,260 165,255 Z" fill="#1e293b" stroke="#fb7185" stroke-width="3"/>`;
+            } else if (c.tail === 'wolf_white' || c.tail === 'cat_fluffy') {
+                backSvg += `<path d="M160,245 Q235,215 225,155 Q190,185 160,235 Z" fill="${c.hair}" stroke="#94a3b8" stroke-width="2"/>`;
+            } else if (c.tail === 'cat_twin') {
+                backSvg += `
+                    <path d="M160,245 Q230,210 245,150" fill="none" stroke="#18181b" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M160,250 Q240,255 255,205" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>`;
+            }
+
+            // Оружие
+            let weaponSvg = '';
+            if (c.weapon === 'katana_frost' || c.weapon === 'electro_katana') {
+                weaponSvg = `
+                    <line x1="72" y1="295" x2="235" y2="115" stroke="#090d16" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="72" y1="295" x2="235" y2="115" stroke="${c.aura}" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="102" y1="252" x2="118" y2="268" stroke="#ffb800" stroke-width="5"/>`;
+            } else if (c.weapon === 'shark_shears') {
+                weaponSvg = `
+                    <line x1="215" y1="325" x2="215" y2="85" stroke="#e11d48" stroke-width="7"/>
+                    <polygon points="215,85 255,135 215,155" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+                    <polygon points="215,85 180,135 215,155" fill="#334155" stroke="#fb7185" stroke-width="2"/>`;
+            } else if (c.weapon === 'warhammer' || c.weapon === 'rotary_axe' || c.weapon === 'pillar') {
+                weaponSvg = `
+                    <line x1="215" y1="325" x2="215" y2="110" stroke="#71717a" stroke-width="8"/>
+                    <rect x="175" y="95" width="80" height="44" rx="6" fill="#ea580c" stroke="#facc15" stroke-width="3"/>`;
+            } else if (c.weapon === 'buzzsaw') {
+                weaponSvg = `
+                    <line x1="95" y1="275" x2="225" y2="235" stroke="#52525b" stroke-width="9"/>
+                    <circle cx="228" cy="232" r="34" fill="#d4d4d8" stroke="#84cc16" stroke-width="5" stroke-dasharray="10 6"/>`;
+            } else if (c.weapon === 'ghost_dolls') {
+                weaponSvg = `
+                    <circle cx="72" cy="145" r="18" fill="#18181b" stroke="#c084fc" stroke-width="3"/>
+                    <circle cx="67" cy="142" r="3" fill="#38bdf8"/><circle cx="77" cy="142" r="3" fill="#38bdf8"/>
+                    <circle cx="228" cy="145" r="18" fill="#ffffff" stroke="#c084fc" stroke-width="3"/>
+                    <circle cx="223" cy="142" r="3" fill="#f43f5e"/><circle cx="233" cy="142" r="3" fill="#f43f5e"/>`;
+            } else if (c.weapon === 'flame_blade') {
+                weaponSvg = `
+                    <line x1="215" y1="310" x2="230" y2="105" stroke="#ff6600" stroke-width="9" stroke-linecap="round"/>
+                    <line x1="215" y1="310" x2="230" y2="105" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>`;
+            } else if (c.weapon === 'briefcase_cannon') {
+                weaponSvg = `<rect x="182" y="220" width="56" height="42" rx="6" fill="#18181b" stroke="#f472b6" stroke-width="3"/>`;
+            } else if (c.weapon === 'pile_drill') {
+                weaponSvg = `<polygon points="190,195 250,215 190,235" fill="#dc2626" stroke="#facc15" stroke-width="3"/>`;
+            }
+
+            // Уши / рога
+            let earsSvg = '';
+            if (c.ears === 'fox') {
+                earsSvg = `
+                    <polygon points="116,95 104,22 136,78" fill="${c.hair}" stroke="#38bdf8" stroke-width="1.5"/>
+                    <polygon points="184,95 196,22 164,78" fill="${c.hair}" stroke="#38bdf8" stroke-width="1.5"/>`;
+            } else if (c.ears === 'wolf' || c.ears === 'cat_white' || c.ears === 'cat_black') {
+                const ec = c.ears === 'cat_black' ? '#18181b' : c.hair;
+                earsSvg = `
+                    <polygon points="114,96 105,46 138,80" fill="${ec}"/>
+                    <polygon points="186,96 195,46 162,80" fill="${ec}"/>`;
+            } else if (c.ears === 'oni_horns') {
+                earsSvg = `
+                    <polygon points="122,82 114,44 134,76" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                    <polygon points="178,82 186,44 166,76" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>`;
+            } else if (c.ears === 'bear') {
+                earsSvg = `
+                    <circle cx="114" cy="68" r="14" fill="${c.skin}"/>
+                    <circle cx="186" cy="68" r="14" fill="${c.skin}"/>`;
+            }
+
+            // Аксессуары на голове
+            let headAccSvg = '';
+            if (c.headwear === 'maid_frill') {
+                headAccSvg = `<path d="M112,72 Q150,52 188,72" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="8 4"/>`;
+            } else if (c.headwear === 'tactical_visor') {
+                headAccSvg = `<rect x="118" y="96" width="64" height="16" rx="5" fill="rgba(255,102,0,0.85)" stroke="#fef08a" stroke-width="2"/>`;
+            } else if (c.headwear === 'eyepatch_right') {
+                headAccSvg = `<circle cx="136" cy="105" r="9" fill="#09090b"/><line x1="115" y1="92" x2="155" y2="116" stroke="#09090b" stroke-width="3"/>`;
+            } else if (c.headwear === 'eyepatch_left') {
+                headAccSvg = `<circle cx="164" cy="105" r="9" fill="#09090b"/><line x1="185" y1="92" x2="145" y2="116" stroke="#09090b" stroke-width="3"/>`;
+            } else if (c.headwear === 'goggles' || c.headwear === 'red_cap' || c.headwear === 'biker_helmet') {
+                headAccSvg = `<rect x="116" y="64" width="68" height="18" rx="8" fill="#dc2626" stroke="#facc15" stroke-width="2"/>`;
+            } else if (c.headwear === 'headphones') {
+                headAccSvg = `
+                    <path d="M108,102 Q108,52 150,52 Q192,52 192,102" fill="none" stroke="#84cc16" stroke-width="6"/>
+                    <rect x="100" y="92" width="12" height="24" rx="5" fill="#18181b" stroke="#84cc16" stroke-width="2"/>
+                    <rect x="188" y="92" width="12" height="24" rx="5" fill="#18181b" stroke="#84cc16" stroke-width="2"/>`;
+            } else if (c.headwear === 'hairpin_red') {
+                headAccSvg = `<rect x="118" y="82" width="14" height="5" rx="2" fill="#ef4444"/>`;
+            }
+
+            return `
+            <svg viewBox="0 0 300 360">
+                <!-- Тень на подиуме -->
+                <ellipse cx="150" cy="336" rx="74" ry="14" fill="rgba(0,0,0,0.65)"/>
+                <!-- Задние волосы / плащ -->
+                <path d="M106,95 Q92,205 104,275 L196,275 Q208,205 194,95 Z" fill="${c.hair}"/>
+                ${backSvg}
+
+                <!-- Ноги и обувь -->
+                <rect x="128" y="245" width="16" height="72" rx="6" fill="${c.skin}"/>
+                <rect x="156" y="245" width="16" height="72" rx="6" fill="${c.skin}"/>
+                <rect x="124" y="292" width="22" height="42" rx="6" fill="${c.boots}"/>
+                <rect x="154" y="292" width="22" height="42" rx="6" fill="${c.boots}"/>
+
+                <!-- Юбка / Шорты -->
+                <polygon points="120,210 180,210 192,256 108,256" fill="${c.skirt}"/>
+
+                <!-- Торс / Костюм -->
+                <polygon points="122,142 178,142 184,214 116,214" fill="${c.coat}" rx="10"/>
+                <polygon points="138,142 162,142 156,195 144,195" fill="${c.inner}"/>
+                <polygon points="147,148 153,148 155,186 150,194 145,186" fill="${c.tie}"/>
+
+                <!-- Руки -->
+                <path d="M122,146 L98,205 L112,212 L128,162 Z" fill="${c.coat}"/>
+                <path d="M178,146 L202,205 L188,212 L172,162 Z" fill="${c.coat}"/>
+                <circle cx="104" cy="210" r="7" fill="${c.skin}"/>
+                <circle cx="196" cy="210" r="7" fill="${c.skin}"/>
+
+                <!-- Шея и голова -->
+                <rect x="142" y="128" width="16" height="18" fill="${c.skin}"/>
+                ${earsSvg}
+                <circle cx="150" cy="102" r="36" fill="${c.skin}"/>
+
+                <!-- Глаза -->
+                <ellipse cx="136" cy="105" rx="5.5" ry="6.5" fill="${c.eye}"/>
+                <ellipse cx="164" cy="105" rx="5.5" ry="6.5" fill="${c.eye}"/>
+                <circle cx="134" cy="102" r="2" fill="#ffffff"/>
+                <circle cx="162" cy="102" r="2" fill="#ffffff"/>
+                <path d="M144,120 Q150,124 156,120" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Чёлка -->
+                <path d="M112,102 Q114,58 150,58 Q186,58 188,102 Q174,82 162,96 Q150,78 138,96 Q126,82 112,102 Z" fill="${c.hair}"/>
+                ${headAccSvg}
+                ${weaponSvg}
+            </svg>`;
         }
 
         function showToast(msg) {
@@ -975,6 +1678,7 @@ HTML_PAGE = """
                 gBadge.className = 'guarantee-badge g-off';
             }
 
+            document.getElementById('banner-model-preview').innerHTML = buildCharacterSVG(b.featured_s);
             document.getElementById('h-tag').textContent = b.featured_s.tag;
             document.getElementById('h-name').textContent = b.featured_s.name;
             document.getElementById('h-attr').textContent = `${b.featured_s.type} • ${b.featured_s.attr}`;
@@ -1032,19 +1736,35 @@ HTML_PAGE = """
             startTVAnimation(currentResults);
         }
 
+        /* =====================================================================
+           ЭТАП 1: ТЕЛЕВИЗОРЫ ПОКАЗЫВАЮТ ТОЛЬКО РЕДКОСТИ (S, A, B) + ИНДИКАТОР 5★
+           ===================================================================== */
         function startTVAnimation(results) {
             clearTimers();
             const overlay = document.getElementById('pull-overlay');
             const tvPhase = document.getElementById('tv-phase');
+            const showcasePhase = document.getElementById('showcase-phase');
             const resPhase = document.getElementById('results-phase');
             const wall = document.getElementById('tv-wall');
             const header = document.getElementById('tv-header');
-            const btnNext = document.getElementById('btn-to-cards');
+            const btnNext = document.getElementById('btn-to-showcase');
+            const sAlert = document.getElementById('s-alert-banner');
 
             tvPhase.style.display = 'flex';
+            showcasePhase.style.display = 'none';
             resPhase.style.display = 'none';
             btnNext.style.display = 'none';
-            header.textContent = 'ПОИСК СИГНАЛА // СИНХРОНИЗАЦИЯ ТВ...';
+
+            const hasSRank = results.some(r => r.rank === 'S');
+            if (hasSRank) {
+                sAlert.classList.add('active');
+                header.textContent = 'КРИТИЧЕСКИЙ РЕЗОНАНС ЧАСТОТЫ!';
+                header.style.color = '#ffb800';
+            } else {
+                sAlert.classList.remove('active');
+                header.textContent = 'ПОИСК СИГНАЛА // СИНХРОНИЗАЦИЯ ТВ...';
+                header.style.color = '#d8fa00';
+            }
 
             wall.className = 'tv-wall' + (results.length === 1 ? ' single' : '');
             wall.innerHTML = '';
@@ -1055,11 +1775,12 @@ HTML_PAGE = """
                 const unit = document.createElement('div');
                 unit.className = 'tv-unit spinning';
                 unit.id = `tv-unit-${idx}`;
+                const rarityLabel = item.rank === 'S' ? '5★ LEGENDARY' : (item.rank === 'A' ? '4★ SIGNAL' : '3★ BASIC');
                 unit.innerHTML = `
                     <div class="tv-crt">
                         <canvas width="120" height="80"></canvas>
                         <div class="tv-signal-label" id="tv-lbl-${idx}">${item.rank}</div>
-                        <div class="tv-item-mini" id="tv-mini-${idx}">${item.name}</div>
+                        <div class="tv-rarity-sub" id="tv-sub-${idx}">${rarityLabel}</div>
                     </div>
                     <div class="tv-knobs">
                         <span>CH-0${idx + 1}</span>
@@ -1073,7 +1794,6 @@ HTML_PAGE = """
 
             overlay.classList.add('show');
 
-            // Отрисовка живого белого шума на вращающихся экранах
             function drawStatic() {
                 canvases.forEach(c => {
                     if (c.locked) return;
@@ -1089,9 +1809,8 @@ HTML_PAGE = """
             }
             drawStatic();
 
-            // Поочерёдная остановка телевизоров
             results.forEach((item, idx) => {
-                const delay = 420 + idx * 190;
+                const delay = 400 + idx * 170;
                 const t = setTimeout(() => {
                     const unit = document.getElementById(`tv-unit-${idx}`);
                     if (!unit) return;
@@ -1100,18 +1819,20 @@ HTML_PAGE = """
                     canvases[idx].ctx.clearRect(0, 0, 120, 80);
 
                     if (item.rank === 'S' && item.fakeout) {
-                        // Эффект фейк-аута: сначала загорается как A, потом глич и перекрас в S!
                         const lbl = document.getElementById(`tv-lbl-${idx}`);
+                        const sub = document.getElementById(`tv-sub-${idx}`);
                         lbl.textContent = 'A';
+                        sub.textContent = '4★ SIGNAL';
                         unit.classList.add('locked-A', 'glitching');
                         playRankSound('A');
 
                         const tFake = setTimeout(() => {
                             unit.classList.remove('locked-A', 'glitching');
                             lbl.textContent = 'S';
+                            sub.textContent = '5★ OVERLOAD!';
                             unit.classList.add('locked-S');
                             playRankSound('S');
-                        }, 480);
+                        }, 460);
                         revealTimers.push(tFake);
                     } else {
                         unit.classList.add(`locked-${item.rank}`);
@@ -1120,9 +1841,9 @@ HTML_PAGE = """
 
                     if (idx === results.length - 1) {
                         const tEnd = setTimeout(() => {
-                            header.textContent = 'СИГНАЛ РАСШИФРОВАН!';
+                            header.textContent = 'РЕДКОСТИ ОПРЕДЕЛЕНЫ — НАЖМИТЕ ДЛЯ ОТКРЫТИЯ';
                             btnNext.style.display = 'flex';
-                        }, item.fakeout ? 600 : 250);
+                        }, item.fakeout ? 580 : 240);
                         revealTimers.push(tEnd);
                     }
                 }, delay);
@@ -1130,20 +1851,79 @@ HTML_PAGE = """
             });
         }
 
-        function clearTimers() {
-            if (noiseAnimId) cancelAnimationFrame(noiseAnimId);
-            revealTimers.forEach(t => clearTimeout(t));
-            revealTimers = [];
-        }
-
-        function skipToResults() {
+        /* =====================================================================
+           ЭТАП 2: ПОЛНОЭКРАННЫЙ ПОКАЗ КАЖДОГО СЛОТА НА ПОДИУМЕ
+           ===================================================================== */
+        function startShowcasePhase() {
             clearTimers();
-            showCardsPhase();
+            showcaseIndex = 0;
+            document.getElementById('tv-phase').style.display = 'none';
+            document.getElementById('results-phase').style.display = 'none';
+            document.getElementById('showcase-phase').style.display = 'flex';
+            renderShowcaseSlot();
         }
 
-        function showCardsPhase() {
+        function renderShowcaseSlot() {
+            const item = currentResults[showcaseIndex];
+            document.getElementById('slot-counter').textContent =
+                `СИГНАЛ ${showcaseIndex + 1} / ${currentResults.length}`;
+
+            // Уникальный подиум на весь фон
+            document.getElementById('stage-backdrop').innerHTML = buildPodiumSVG(item);
+
+            // Перезапуск анимации появления модельки
+            const wrapper = document.getElementById('model-wrapper');
+            wrapper.style.animation = 'none';
+            wrapper.offsetHeight;
+            wrapper.style.animation = '';
+            wrapper.innerHTML = buildCharacterSVG(item);
+
+            // Нижний HUD с названием и редкостью
+            const badgeTag = item.is_new
+                ? `<span class="tag-pill" style="background:#d8fa00; color:#000;">NEW</span>`
+                : (item.mindscape !== null
+                    ? `<span class="tag-pill" style="background:#2c2c38; color:#fff;">ОБРАЗ M${item.mindscape}</span>`
+                    : `<span class="tag-pill" style="background:#2c2c38; color:#fff;">КОПИЯ x${item.copies}</span>`);
+
+            const sExtra = item.rank === 'S'
+                ? `<span class="tag-pill" style="background:#ffb800; color:#000;">★ 5★ ЛЕГЕНДАРНЫЙ • ${item.status} [${item.pity} кр.]</span>`
+                : '';
+
+            const titleBlock = document.getElementById('reveal-title-block');
+            titleBlock.style.animation = 'none';
+            titleBlock.offsetHeight;
+            titleBlock.style.animation = '';
+            titleBlock.innerHTML = `
+                <div class="big-rank-badge big-rank-${item.rank}">${item.rank}</div>
+                <div>
+                    <h2 class="reveal-name">${item.name}</h2>
+                    <div class="reveal-sub">
+                        <span>${item.type} • ${item.attr}</span>
+                        ${badgeTag}
+                        ${sExtra}
+                    </div>
+                </div>
+            `;
+
+            playRankSound(item.rank);
+        }
+
+        function nextShowcaseSlot() {
+            if (showcaseIndex + 1 < currentResults.length) {
+                showcaseIndex++;
+                renderShowcaseSlot();
+            } else {
+                showSummaryPhase();
+            }
+        }
+
+        /* =====================================================================
+           ЭТАП 3: ИТОГОВАЯ СЕТКА ВСЕХ ВЫПАВШИХ КАРТОЧЕК
+           ===================================================================== */
+        function showSummaryPhase() {
             clearTimers();
             document.getElementById('tv-phase').style.display = 'none';
+            document.getElementById('showcase-phase').style.display = 'none';
             const resPhase = document.getElementById('results-phase');
             resPhase.style.display = 'flex';
 
@@ -1170,6 +1950,7 @@ HTML_PAGE = """
                         <span class="drop-rank">${item.rank}</span>
                         ${badgeHtml}
                     </div>
+                    <div class="card-mini-svg">${buildCharacterSVG(item)}</div>
                     <div>
                         <div class="drop-name">${item.name}</div>
                         <div class="drop-meta">${item.type} • ${item.attr}</div>
@@ -1182,10 +1963,25 @@ HTML_PAGE = """
             });
         }
 
+        function clearTimers() {
+            if (noiseAnimId) cancelAnimationFrame(noiseAnimId);
+            revealTimers.forEach(t => clearTimeout(t));
+            revealTimers = [];
+        }
+
         function closePullOverlay() {
             clearTimers();
             document.getElementById('pull-overlay').classList.remove('show');
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('showcase-phase').style.display === 'flex') {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    nextShowcaseSlot();
+                }
+            }
+        });
 
         function openHistory() {
             document.getElementById('stat-s').textContent = appState.s_count;

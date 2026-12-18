@@ -1,284 +1,109 @@
-from pathlib import Path
-from code_parser import parse_python_file
-from version_manager import VersionManager
-
-try:
-    from sqlserver_schema import load_sqlserver_schema
-except ImportError:
-    load_sqlserver_schema = None
+sqlserver_schema.py
+import pyodbc
 
 
-def get_demo_db_schema() -> list[dict]:
-    """Резервная демо-схема БД (используется, если SQL Server недоступен)."""
-    return [
-        {
-            "table": "dbo.users",
-            "doc": "Таблица пользователей системы и покупателей магазина.",
-            "columns": [
-                "id (INTEGER, PRIMARY KEY, NOT NULL) — уникальный идентификатор пользователя",
-                "email (VARCHAR(255), NOT NULL) — электронная почта",
-                "created_at (TIMESTAMP, NOT NULL) — дата регистрации",
-            ],
-        },
-        {
-            "table": "dbo.orders",
-            "doc": "Таблица заказов, оформленных пользователями.",
-            "columns": [
-                "id (INTEGER, PRIMARY KEY, NOT NULL) — номер заказа",
-                "user_id (INTEGER, FOREIGN KEY -> dbo.users.id, NOT NULL) — владелец заказа",
-                "total (DECIMAL(10, 2), NOT NULL) — итоговая сумма с учётом скидки",
-                "status (VARCHAR(32), NOT NULL) — статус обработки заказа",
-            ],
-        },
-    ]
-
-
-def load_db_schema(
+def load_sqlserver_schema(
     server: str = r"ET_SERVER\STUD2023",
     database: str = "IP_33_06",
     driver: str = "ODBC Driver 17 for SQL Server",
     trusted_connection: bool = True,
     username: str | None = None,
     password: str | None = None,
-) -> tuple[list[dict], str]:
-    """Загружает схему из SQL Server; при ошибке возвращает демо-схему и источник."""
-    if load_sqlserver_schema is None:
-        return get_demo_db_schema(), "demo (sqlserver_schema.py не найден)"
-
-    try:
-        tables = load_sqlserver_schema(
-            server=server,
-            database=database,
-            driver=driver,
-            trusted_connection=trusted_connection,
-            username=username,
-            password=password,
+) -> list[dict]:
+    """Читает таблицы, столбцы, ключи и описания (MS_Description) из SQL Server."""
+    if trusted_connection:
+        conn_str = (
+            f"DRIVER={{{driver}}};"
+            f"SERVER={server};"
+            f"DATABASE={database};"
+            "Trusted_Connection=yes;"
+            "TrustServerCertificate=yes;"
         )
-        return tables, f"SQL Server: {server} / {database}"
-    except Exception as exc:
-        print(f"Не удалось подключиться к SQL Server ({server}/{database}): {exc}")
-        return get_demo_db_schema(), "demo (fallback)"
+    else:
+        conn_str = (
+            f"DRIVER={{{driver}}};"
+            f"SERVER={server};"
+            f"DATABASE={database};"
+            f"UID={username};PWD={password};"
+            "TrustServerCertificate=yes;"
+        )
 
+    tables_sql = """
+    SELECT
+        t.object_id,
+        s.name AS schema_name,
+        t.name AS table_name,
+        CAST(ep.value AS NVARCHAR(1000)) AS table_doc
+    FROM sys.tables t
+    JOIN sys.schemas s ON s.schema_id = t.schema_id
+    LEFT JOIN sys.extended_properties ep
+        ON ep.major_id = t.object_id
+        AND ep.minor_id = 0
+        AND ep.name = 'MS_Description'
+    WHERE t.is_ms_shipped = 0
+    ORDER BY s.name, t.name;
+    """
 
-def build_and_publish_with_schema(
-    src_dir: Path,
-    out_dir: Path,
-    version: str,
-    changelog: str,
-    server: str = r"ET_SERVER\STUD2023",
-    database: str = "IP_33_06",
-    driver: str = "ODBC Driver 17 for SQL Server",
-    trusted_connection: bool = True,
-    username: str | None = None,
-    password: str | None = None,
-):
-    """Генерирует HTML-документацию по коду и схеме БД, публикует версию и выводит историю."""
-    modules = [parse_python_file(p) for p in sorted(src_dir.glob("*.py"))]
-    tables, schema_source = load_db_schema(
-        server=server,
-        database=database,
-        driver=driver,
-        trusted_connection=trusted_connection,
-        username=username,
-        password=password,
-    )
-    tables_count = len(tables)
+    cols_sql = """
+    SELECT
+        c.name AS column_name,
+        ty.name AS type_name,
+        c.max_length,
+        c.precision,
+        c.scale,
+        c.is_nullable,
+        CAST(ep.value AS NVARCHAR(1000)) AS col_doc,
+        CASE WHEN pk.column_id IS NOT NULL THEN 1 ELSE 0 END AS is_pk,
+        fk_ref.ref_table,
+        fk_ref.ref_column
+    FROM sys.columns c
+    JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+    LEFT JOIN sys.extended_properties ep
+        ON ep.major_id = c.object_id
+        AND ep.minor_id = c.column_id
+        AND ep.name = 'MS_Description'
+    LEFT JOIN (
+        SELECT ic.object_id, ic.column_id
+        FROM sys.index_columns ic
+        JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+        WHERE i.is_primary_key = 1
+    ) pk ON pk.object_id = c.object_id AND pk.column_id = c.column_id
+    OUTER APPLY (
+        SELECT TOP 1
+            OBJECT_SCHEMA_NAME(fk.referenced_object_id) + '.' + OBJECT_NAME(fk.referenced_object_id) AS ref_table,
+            rc.name AS ref_column
+        FROM sys.foreign_key_columns fkc
+        JOIN sys.foreign_keys fk ON fk.object_id = fkc.constraint_object_id
+        JOIN sys.columns rc ON rc.object_id = fkc.referenced_object_id AND rc.column_id = fkc.referenced_column_id
+        WHERE fkc.parent_object_id = c.object_id AND fkc.parent_column_id = c.column_id
+    ) fk_ref
+    WHERE c.object_id = ?
+    ORDER BY c.column_id;
+    """
 
-    ver_dir = out_dir / f"v{version}"
-    ver_dir.mkdir(parents=True, exist_ok=True)
+    result: list[dict] = []
+    with pyodbc.connect(conn_str, timeout=10) as conn:
+        cur = conn.cursor()
+        cur.execute(tables_sql)
+        table_rows = cur.fetchall()
 
-    vm = VersionManager(out_dir)
-    vm.register_version(version, changelog, len(modules), tables_count)
-    versions_history = vm.load_versions()
+        for obj_id, schema_name, table_name, table_doc in table_rows:
+            cur.execute(cols_sql, obj_id)
+            columns = []
+            for col_name, type_name, max_len, prec, scale, is_nullable, col_doc, is_pk, ref_table, ref_col in cur.fetchall():
+                flags = []
+                if is_pk:
+                    flags.append("PRIMARY KEY")
+                if ref_table and ref_col:
+                    flags.append(f"FOREIGN KEY -> {ref_table}.{ref_col}")
+                flags.append("NULL" if is_nullable else "NOT NULL")
+                desc = f" — {col_doc}" if col_doc else ""
+                columns.append(f"{col_name} ({type_name}, {', '.join(flags)}){desc}")
 
-    modules_html = ""
-    for mod in modules:
-        items_html = ""
-        for item in mod["items"]:
-            badge = "CLASS" if item["type"] == "class" else "FUNC"
-            badge_color = "#7c3aed" if item["type"] == "class" else "#0284c7"
-            extra = (
-                f"Методы: {', '.join(item['methods'])}"
-                if item["type"] == "class"
-                else f"Параметры: {', '.join(item['args']) if item['args'] else 'нет'}"
-            )
-            items_html += f"""
-            <div class="item">
-              <div class="item-head">
-                <span class="badge" style="background:{badge_color};">{badge}</span>
-                <strong>{item['name']}</strong>
-              </div>
-              <p class="doc">{item['doc']}</p>
-              <p class="meta">{extra}</p>
-            </div>"""
+            result.append({
+                "table": f"{schema_name}.{table_name}",
+                "doc": table_doc or "Описание таблицы в БД не задано.",
+                "columns": columns,
+            })
 
-        modules_html += f"""
-        <div class="card">
-          <h2>📄 {mod['module']}</h2>
-          <p class="doc">{mod['doc'] or 'Описание модуля отсутствует'}</p>
-          {items_html}
-        </div>"""
-
-    tables_html = ""
-    for tbl in tables:
-        cols_li = "".join(f"<li><code>{col}</code></li>" for col in tbl["columns"])
-        tables_html += f"""
-        <div class="item">
-          <div class="item-head">
-            <span class="badge" style="background:#059669;">TABLE</span>
-            <strong>{tbl['table']}</strong>
-          </div>
-          <p class="doc">{tbl['doc']}</p>
-          <ul class="cols">{cols_li}</ul>
-        </div>"""
-
-    history_rows = ""
-    for v in versions_history:
-        history_rows += f"""
-        <tr>
-          <td><b>v{v['version']}</b></td>
-          <td>{v['changelog']}</td>
-          <td>{v['modules_count']}</td>
-          <td>{v['tables_count']}</td>
-          <td>{v['timestamp']}</td>
-        </tr>"""
-
-    html = f"""<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <title>Документация v{version}</title>
-  <style>
-    body {{
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 40px 20px;
-    }}
-    .container {{ max-width: 860px; margin: 0 auto; }}
-    .header {{
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: white;
-      padding: 28px 32px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(37,99,235,0.2);
-      margin-bottom: 24px;
-    }}
-    .header h1 {{ margin: 0 0 8px 0; font-size: 28px; }}
-    .header p {{ margin: 4px 0; opacity: 0.92; }}
-    .stats {{
-      display: flex;
-      gap: 16px;
-      margin-bottom: 24px;
-    }}
-    .stat-box {{
-      flex: 1;
-      background: white;
-      padding: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      text-align: center;
-    }}
-    .stat-num {{ font-size: 26px; font-weight: bold; color: #2563eb; }}
-    .stat-label {{ font-size: 13px; color: #64748b; margin-top: 4px; }}
-    .card {{
-      background: white;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 18px;
-    }}
-    .card h2 {{ margin: 0 0 8px 0; font-size: 20px; color: #1e293b; }}
-    .item {{
-      border-left: 4px solid #e2e8f0;
-      padding: 10px 14px;
-      margin-top: 14px;
-      background: #f8fafc;
-      border-radius: 0 8px 8px 0;
-    }}
-    .item-head {{ display: flex; align-items: center; gap: 8px; font-size: 16px; }}
-    .badge {{
-      color: white;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }}
-    .doc {{ margin: 6px 0; color: #334155; font-size: 14px; }}
-    .meta {{ margin: 0; color: #64748b; font-size: 12px; }}
-    .cols {{ margin: 8px 0 0 0; padding-left: 20px; font-size: 13px; color: #334155; }}
-    .cols li {{ margin: 4px 0; }}
-    table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }}
-    th, td {{ text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }}
-    th {{ background: #f8fafc; color: #475569; }}
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>Документация v{version}</h1>
-      <p><b>Изменения:</b> {changelog}</p>
-      <p><b>Источник схемы БД:</b> {schema_source}</p>
-    </div>
-    <div class="stats">
-      <div class="stat-box">
-        <div class="stat-num">{len(modules)}</div>
-        <div class="stat-label">Модулей с кодом</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num">{tables_count}</div>
-        <div class="stat-label">Таблиц схемы БД</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num">v{version}</div>
-        <div class="stat-label">Версия сборки</div>
-      </div>
-    </div>
-
-    {modules_html}
-
-    <div class="card">
-      <h2>🗄️ Схема базы данных</h2>
-      {tables_html}
-    </div>
-
-    <div class="card">
-      <h2>🕘 История версий документации</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Версия</th>
-            <th>Описание изменений</th>
-            <th>Модулей</th>
-            <th>Таблиц</th>
-            <th>Дата/время</th>
-          </tr>
-        </thead>
-        <tbody>
-          {history_rows}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</body>
-</html>"""
-
-    (ver_dir / "index.html").write_text(html, encoding="utf-8")
-    print(f"Версия {version} опубликована в {ver_dir / 'index.html'} (источник: {schema_source})")
-
-
-if __name__ == "__main__":
-    Path("src").mkdir(exist_ok=True)
-    build_and_publish_with_schema(
-        Path("src"),
-        Path("dist_docs"),
-        "1.0.0",
-        "Начальная версия: каркас кода и схема БД",
-    )
-    build_and_publish_with_schema(
-        Path("src"),
-        Path("dist_docs"),
-        "1.1.0",
-        "Обновление карточек модулей и синхронизация со схемой БД",
-    )
+    return result
